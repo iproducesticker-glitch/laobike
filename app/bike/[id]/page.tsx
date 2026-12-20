@@ -1,0 +1,111 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { getPrefs } from '@/lib/prefs';
+import { getListing } from '@/lib/listings';
+import { provinceName, typeName } from '@/lib/constants';
+import { formatMoney } from '@/lib/money';
+import { papersLabel, timeAgo } from '@/lib/i18n';
+import { maskedPhone } from '@/lib/phone';
+import { Gallery } from '@/components/Gallery';
+import { RevealPhone } from '@/components/RevealPhone';
+import { CheckIcon, tintFor } from '@/components/Icons';
+
+export const dynamic = 'force-dynamic';
+
+type Props = { params: Promise<{ id: string }>; searchParams: Promise<Record<string, string | undefined>> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const l = await getListing((await params).id);
+  if (!l) return { title: 'Not found' };
+  const title = `${l.brand} ${l.model} ${l.year}`;
+  return {
+    title,
+    description: `${title} · ${l.km.toLocaleString('en-US')} km · ${formatMoney(l.price, l.currency)} · ${provinceName(l.province, 'lo')}`,
+    openGraph: { title, images: l.photos[0] ? [l.photos[0]] : [] },
+  };
+}
+
+export default async function BikePage({ params, searchParams }: Props) {
+  const { lang, t } = await getPrefs();
+  const { id } = await params;
+  const posted = (await searchParams).posted === '1';
+  const l = await getListing(id);
+
+  if (!l) {
+    return (
+      <div className="empty" style={{ maxWidth: 560, margin: '40px auto' }}>
+        <p>{t.notFound}</p>
+        <Link href="/">← {t.back}</Link>
+      </div>
+    );
+  }
+
+  const title = `${l.brand} ${l.model} ${l.year}`;
+  const specs: [string, string][] = [
+    [t.brand, l.brand],
+    [t.model, l.model],
+    [t.yr, String(l.year)],
+    [t.typeK, typeName(l.type, lang)],
+    [t.engineCc, `${l.cc} cc`],
+    [t.mileage, `${l.km.toLocaleString('en-US')} ${t.km}`],
+    [t.papersK, papersLabel(t, l.papers)],
+    [t.province, provinceName(l.province, lang) + (l.district ? ` · ${l.district}` : '')],
+  ];
+  if (l.color) specs.push([t.colorK, l.color]);
+
+  return (
+    <>
+      {posted && (
+        <div className="banner banner-ok" role="status" style={{ borderRadius: 12, border: '1px solid #B7DFC3', marginBottom: 16 }}>
+          <div className="wrap"><CheckIcon />{t.toastPosted}</div>
+        </div>
+      )}
+      <Link href="/" style={{ fontWeight: 600, display: 'inline-flex', minHeight: 44, alignItems: 'center', marginBottom: 8 }}>← {t.back}</Link>
+      <div className="detail">
+        <div className="detail-main">
+          <Gallery photos={l.photos} tint={tintFor(l.id)} alt={title} />
+          <section className="panel" style={{ padding: 20 }}>
+            <h2 style={{ margin: '0 0 12px', fontSize: 18 }}>{t.specs}</h2>
+            <div className="specs">
+              {specs.map(([k, v]) => <div className="spec" key={k}><span>{k}</span><span>{v}</span></div>)}
+            </div>
+          </section>
+          {l.description && (
+            <section className="panel" style={{ padding: 20 }}>
+              <h2 style={{ margin: '0 0 8px', fontSize: 18 }}>{t.description}</h2>
+              <p style={{ margin: 0, fontSize: 15, lineHeight: 1.7, color: 'var(--ink-2)', whiteSpace: 'pre-line' }}>{l.description}</p>
+            </section>
+          )}
+        </div>
+
+        <aside className="detail-side">
+          <section className="panel" style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <h1 style={{ margin: 0, fontSize: 24, lineHeight: 1.3 }}>{title}</h1>
+            <span className="price" style={{ fontSize: 28 }}>{formatMoney(l.price, l.currency)}</span>
+            <span style={{ fontSize: 14, color: 'var(--ink-2)' }}>{provinceName(l.province, lang)} · {t.posted} {timeAgo(t, lang, l.created_at)}</span>
+          </section>
+          <section className="panel contact">
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+              <span className="avatar" style={{ width: 44, height: 44, background: '#DCEBEE', fontSize: 18 }}>{l.seller_name.slice(0, 1)}</span>
+              <div style={{ display: 'flex', flexDirection: 'column' }}>
+                <span style={{ fontWeight: 600 }}>{l.seller_name}</span>
+                <span style={{ fontSize: 13, color: 'var(--muted)' }}>{l.seller_provider === 'facebook' ? t.viaFacebook : t.viaGoogle}</span>
+              </div>
+            </div>
+            <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink-2)' }}>{t.contactWa}</span>
+            <RevealPhone
+              id={l.id}
+              masked={maskedPhone(l.phone_last2)}
+              reveals={l.reveals}
+              labels={{ reveal: t.reveal, openWa: t.openWa, revealed: t.revealed, times: t.times, error: t.error }}
+            />
+          </section>
+          <section className="safety">
+            <strong>{t.safetyTitle}</strong>
+            <p style={{ margin: '6px 0 0', whiteSpace: 'pre-line' }}>{t.safety}</p>
+          </section>
+        </aside>
+      </div>
+    </>
+  );
+}

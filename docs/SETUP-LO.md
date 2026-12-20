@@ -1,0 +1,108 @@
+# ຂັ້ນຕອນເປີດໃຊ້ LaoBike.com (ພາສາລາວ)
+
+ເວັບນີ້ໃຊ້ 4 ບໍລິການ. ທຸກອັນມີແພັກເກັດຟຣີ ພໍສຳລັບເລີ່ມຕົ້ນ:
+
+| ບໍລິການ | ໃຊ້ເຮັດຫຍັງ | ເວັບໄຊ |
+|---|---|---|
+| **Supabase** | ຖານຂໍ້ມູນ, ການເຂົ້າລະບົບ Google/Facebook, ບ່ອນເກັບຮູບລົດ | supabase.com |
+| **Vercel** | ເອົາເວັບຂຶ້ນອອນລາຍ (hosting) | vercel.com |
+| **Resend** | ສົ່ງ email ແຈ້ງເຕືອນແອັດມິນ ເວລາມີປະກາດໃໝ່ | resend.com |
+| **ໂດເມນ laobike.com** | ຊື່ເວັບ | ຊື້ຢູ່ Namecheap, Cloudflare, GoDaddy ຯລຯ |
+
+> ກ່ອນເຊື່ອມຕໍ່ Supabase ເວັບຈະສະແດງ **ຂໍ້ມູນຕົວຢ່າງ** 12 ຄັນ ແລະ ປິດການລົງປະກາດໄວ້. ເຈົ້າເອົາຂຶ້ນ Vercel ເພື່ອເບິ່ງໜ້າຕາກ່ອນກໍໄດ້.
+
+ໃຫ້ກຽມບ່ອນຈົດ ຄ່າ (keys) ຕ່າງໆໄວ້. ຈະໃຊ້ໃນຂັ້ນຕອນທີ 5.
+
+---
+
+## ຂັ້ນຕອນທີ 1 — ສ້າງ Supabase
+
+1. ເຂົ້າ **supabase.com** → Sign up ດ້ວຍ GitHub ຫຼື Gmail.
+2. ກົດ **New project**:
+   - Name: `laobike`
+   - Database password: ຕັ້ງລະຫັດຍາວໆ ແລະ ຈົດໄວ້
+   - Region: **Southeast Asia (Singapore)** (ໃກ້ລາວທີ່ສຸດ)
+3. ລໍຖ້າ 1–2 ນາທີ ໃຫ້ project ພ້ອມ.
+4. ໄປທີ່ **SQL Editor** (ເມນູຊ້າຍ) → **New query** → ເປີດໄຟລ໌ [`supabase/schema.sql`](../supabase/schema.sql) ໃນ GitHub, ກັອບປີ້ທັງໝົດ ມາວາງ → ກົດ **Run**. ຕ້ອງຂຶ້ນ "Success".
+5. ໄປທີ່ **Project Settings → API** ແລ້ວຈົດ 3 ຄ່ານີ້:
+   - `Project URL` → ໃຊ້ເປັນ `NEXT_PUBLIC_SUPABASE_URL`
+   - `anon public` key → ໃຊ້ເປັນ `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+   - `service_role` key → ໃຊ້ເປັນ `SUPABASE_SERVICE_ROLE_KEY` ⚠️ **ຄ່ານີ້ເປັນຄວາມລັບ ຫ້າມສົ່ງໃຫ້ໃຜ**
+
+## ຂັ້ນຕອນທີ 2 — ເປີດການເຂົ້າລະບົບດ້ວຍ Google
+
+1. ເຂົ້າ **console.cloud.google.com** → ສ້າງ project ໃໝ່ຊື່ `LaoBike`.
+2. **APIs & Services → OAuth consent screen**: ເລືອກ **External**, ໃສ່ຊື່ App `LaoBike`, email ຂອງເຈົ້າ, ກົດ Save. ຈາກນັ້ນກົດ **Publish app** ເພື່ອໃຫ້ທຸກຄົນເຂົ້າໄດ້.
+3. **APIs & Services → Credentials → Create credentials → OAuth client ID**:
+   - Application type: **Web application**
+   - Authorized redirect URIs: ໃສ່ `https://<project-id>.supabase.co/auth/v1/callback`
+     (ເອົາ Project URL ຈາກຂັ້ນຕອນທີ 1 ແລ້ວຕໍ່ທ້າຍດ້ວຍ `/auth/v1/callback`)
+4. ຈະໄດ້ **Client ID** ແລະ **Client secret**.
+5. ກັບໄປ Supabase → **Authentication → Sign In / Providers → Google** → ເປີດ (Enable) → ວາງ Client ID ແລະ Client secret → Save.
+
+## ຂັ້ນຕອນທີ 3 — ເປີດການເຂົ້າລະບົບດ້ວຍ Facebook
+
+1. ເຂົ້າ **developers.facebook.com** → My Apps → **Create App** → ເລືອກ "Authenticate and request data from users with Facebook Login".
+2. ໃນ App → **Facebook Login → Settings** → Valid OAuth Redirect URIs: ໃສ່ URL ດຽວກັນກັບ Google:
+   `https://<project-id>.supabase.co/auth/v1/callback`
+3. **App settings → Basic**: ຈົດ **App ID** ແລະ **App secret**. ໃສ່ Privacy Policy URL (ເຊັ່ນ `https://laobike.com`) ແລະ ເລືອກໝວດໝູ່.
+4. ໃນ **Use cases → Customize** ໃຫ້ແນ່ໃຈວ່າມີສິດ `email` ແລະ `public_profile`.
+5. ປ່ຽນ App ເປັນ **Live** (ດ້ານເທິງຂອງໜ້າ).
+6. ກັບໄປ Supabase → **Authentication → Sign In / Providers → Facebook** → Enable → ວາງ App ID ແລະ App secret → Save.
+
+## ຂັ້ນຕອນທີ 4 — ສ້າງ Resend (email ແຈ້ງເຕືອນ)
+
+1. ເຂົ້າ **resend.com** → Sign up ດ້ວຍ email ຂອງເຈົ້າ.
+2. **API Keys → Create API Key** → ຈົດໄວ້ (ຂຶ້ນຕົ້ນດ້ວຍ `re_`) → ໃຊ້ເປັນ `RESEND_API_KEY`.
+3. ຖ້າມີໂດເມນ laobike.com ແລ້ວ: **Domains → Add domain** → `laobike.com` → ເພີ່ມ DNS records ຕາມທີ່ Resend ບອກ. ຫຼັງຢືນຢັນແລ້ວ ໃຊ້ `EMAIL_FROM=LaoBike <noreply@laobike.com>`.
+4. ຖ້າຍັງບໍ່ມີໂດເມນ: ໃຊ້ `EMAIL_FROM=LaoBike <onboarding@resend.dev>` ໄປກ່ອນ. (ສົ່ງໄດ້ສະເພາະຫາ email ທີ່ສະໝັກ Resend ເທົ່ານັ້ນ ເຊິ່ງພໍສຳລັບແຈ້ງເຕືອນແອັດມິນ.)
+
+## ຂັ້ນຕອນທີ 5 — ເອົາເວັບຂຶ້ນ Vercel
+
+1. ເຂົ້າ **vercel.com** → Sign up ດ້ວຍ **GitHub** (ບັນຊີດຽວກັນກັບ repo `laobike`).
+2. **Add New → Project** → ເລືອກ repo `laobike` → Import.
+3. ໃນສ່ວນ **Environment Variables** ໃສ່ຄ່າເຫຼົ່ານີ້ (ເບິ່ງຕົວຢ່າງໃນ [`.env.example`](../.env.example)):
+
+   | ຊື່ | ຄ່າ |
+   |---|---|
+   | `NEXT_PUBLIC_SUPABASE_URL` | ຈາກຂັ້ນຕອນທີ 1 |
+   | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | ຈາກຂັ້ນຕອນທີ 1 |
+   | `SUPABASE_SERVICE_ROLE_KEY` | ຈາກຂັ້ນຕອນທີ 1 (ລັບ) |
+   | `NEXT_PUBLIC_SITE_URL` | `https://laobike.com` |
+   | `ADMIN_EMAILS` | Gmail ຂອງເຈົ້າ (ຫຼາຍອັນ ຂັ້ນດ້ວຍ `,`) |
+   | `RESEND_API_KEY` | ຈາກຂັ້ນຕອນທີ 4 |
+   | `EMAIL_FROM` | ຈາກຂັ້ນຕອນທີ 4 |
+
+4. ກົດ **Deploy**. ປະມານ 1–2 ນາທີ ຈະໄດ້ລິ້ງ ເຊັ່ນ `laobike.vercel.app`.
+5. ກັບໄປ Supabase → **Authentication → URL Configuration**:
+   - Site URL: `https://laobike.com` (ຫຼື `https://laobike.vercel.app` ຖ້າຍັງບໍ່ມີໂດເມນ)
+   - Redirect URLs: ເພີ່ມ `https://laobike.com/**` ແລະ `https://laobike.vercel.app/**`
+
+## ຂັ້ນຕອນທີ 6 — ເຊື່ອມໂດເມນ laobike.com
+
+1. Vercel → Project → **Settings → Domains** → ໃສ່ `laobike.com` ແລະ `www.laobike.com`.
+2. Vercel ຈະບອກ DNS records (A ຫຼື CNAME). ເອົາໄປໃສ່ໃນບ່ອນທີ່ຊື້ໂດເມນ.
+3. ລໍຖ້າ 5 ນາທີ – 24 ຊົ່ວໂມງ ໃຫ້ DNS ອັບເດດ.
+
+## ຂັ້ນຕອນທີ 7 — ທົດສອບ
+
+1. ເປີດເວັບ → ກົດ **ເຂົ້າສູ່ລະບົບ** → ລອງທັງ Google ແລະ Facebook.
+2. ກົດ **ລົງປະກາດຟຣີ** → ໃສ່ຮູບ ແລະ ຂໍ້ມູນ → ລົງປະກາດ. ປະກາດຕ້ອງຂຶ້ນທັນທີ.
+3. ກວດ Gmail ຂອງແອັດມິນ: ຕ້ອງໄດ້ email "ປະກາດໃໝ່: ...".
+4. ເປີດປະກາດ → ກົດ **ກົດເພື່ອເບິ່ງເບີ** → ເບີຂຶ້ນ ແລະ ຕົວເລກ "ມີຄົນກົດເບິ່ງເບີແລ້ວ" ເພີ່ມ 1.
+5. ເຂົ້າ `https://laobike.com/admin` (ດ້ວຍ email ທີ່ຢູ່ໃນ `ADMIN_EMAILS`) → ເຫັນປະກາດທັງໝົດ, ຈຳນວນກົດເບິ່ງເບີ, ແລະ ປຸ່ມ ເຊື່ອງ/ສະແດງ.
+
+---
+
+## ການປ່ຽນແປງທີ່ເຮັດເອງໄດ້
+
+- **ສະກຸນເງິນ**: ຜູ້ຂາຍເລືອກເອງ (ກີບ, ໂດລາ, ບາດ). ເວັບບໍ່ແປງອັດຕາແລກປ່ຽນ, ລາຄາສະແດງຕາມທີ່ຜູ້ຂາຍໃສ່.
+- **ຂັ້ນລາຄາໃນຕົວກອງ "ລາຄາສູງສຸດ"**: `lib/constants.ts` → `PRICE_STEPS`.
+- **ຈຳນວນລົງຟຣີ** (ຕອນນີ້ 1,000 ຄັນ): `lib/constants.ts` → `FREE_LISTING_LIMIT`.
+- **ຂໍ້ຄວາມທັງໝົດ ລາວ/ອັງກິດ**: `lib/i18n.ts`.
+- **ຍີ່ຫໍ້ລົດ**: `lib/constants.ts` → `BRANDS`.
+
+## ແຜນຕໍ່ໄປ (ຍັງບໍ່ໄດ້ເຮັດ)
+
+- ເກັບເງິນຫຼັງຮອດ 1,000 ຄັນ: ດັນປະກາດ (boost) ແບບເສຍເງິນ, ຈ່າຍຜ່ານ QR ທະນາຄານ.
+- ໃຫ້ຜູ້ຂາຍແກ້ໄຂ / ລຶບ / ໝາຍວ່າ "ຂາຍແລ້ວ" ປະກາດຂອງຕົນເອງ.
