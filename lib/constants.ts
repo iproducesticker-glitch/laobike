@@ -1,12 +1,6 @@
 export type Currency = 'LAK' | 'USD' | 'THB';
 export const CURRENCIES: Currency[] = ['LAK', 'USD', 'THB'];
 
-/**
- * Exchange rates: how many kip one unit buys. Edit these when rates move.
- * (A live rate feed can replace this later.)
- */
-export const RATES: Record<Currency, number> = { LAK: 1, USD: 21500, THB: 640 };
-
 /** Posting is free until this many listings exist. */
 export const FREE_LISTING_LIMIT = 1000;
 
@@ -47,7 +41,12 @@ export const PAPERS: Papers[] = ['full', 'use', 'raw'];
 
 export const CC_BANDS: Record<string, [number, number]> = { s: [0, 115], m: [116, 160], l: [161, 99999] };
 
-export const PRICE_STEPS_LAK = [10e6, 20e6, 30e6, 50e6, 80e6, 150e6];
+/** "Max price" filter steps, in each currency. Prices are never converted between currencies. */
+export const PRICE_STEPS: Record<Currency, number[]> = {
+  LAK: [10e6, 20e6, 30e6, 50e6, 80e6, 150e6],
+  USD: [500, 1000, 1500, 2500, 4000, 7000],
+  THB: [15000, 30000, 50000, 80000, 120000, 250000],
+};
 export const KM_STEPS = [5000, 10000, 20000, 30000, 50000];
 
 export function yearOptions(): string[] {

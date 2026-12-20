@@ -7,7 +7,7 @@ Used-motorbike marketplace for Laos (Lao + English).
 - Seller's WhatsApp number is hidden until a buyer taps to reveal it; every reveal is counted.
 - Word search: `honda`, `pcx`, `160` or `honda pcx 160` all find a Honda PCX 160.
 - Filters: province, type, brand, max price, year, engine size, mileage, papers (complete / usage certificate / none).
-- Prices stored in their original currency and shown in LAK, USD or THB.
+- Sellers price in LAK, USD or THB; prices are shown as entered, with no exchange rates.
 - Admin page (`/admin`): totals, reveals per listing, hide/show, email log, progress to the 1,000-listing free limit.
 
 **Setup guide (Lao): [docs/SETUP-LO.md](docs/SETUP-LO.md)**

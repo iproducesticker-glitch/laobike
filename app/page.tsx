@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { getPrefs } from '@/lib/prefs';
 import { countLiveListings, filtersHref, parseFilters, searchListings, PAGE_SIZE } from '@/lib/listings';
-import { BIKE_TYPES, BRANDS, FREE_LISTING_LIMIT, KM_STEPS, PRICE_STEPS_LAK, PROVINCES, yearOptions } from '@/lib/constants';
+import { BIKE_TYPES, BRANDS, FREE_LISTING_LIMIT, KM_STEPS, PRICE_STEPS, type Currency, PROVINCES, yearOptions } from '@/lib/constants';
 import { formatMoney } from '@/lib/money';
 import { ListingCard } from '@/components/ListingCard';
 import { AutoSubmitSelect } from '@/components/AutoSubmitSelect';
@@ -10,7 +10,8 @@ import { SearchIcon } from '@/components/Icons';
 export const dynamic = 'force-dynamic';
 
 export default async function Home({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
-  const { lang, currency, t } = await getPrefs();
+  const { lang, t } = await getPrefs();
+  const priceCur = (f_cur: string) => (f_cur || 'LAK') as Currency;
   const f = parseFilters(await searchParams);
   const [{ items, total, demo }, liveCount] = await Promise.all([searchListings(f), countLiveListings()]);
   const L = lang === 'lo' ? 1 : 2;
@@ -76,10 +77,18 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
               {BRANDS.map((b) => <option key={b} value={b}>{b}</option>)}
             </AutoSubmitSelect>
           </label>
+          <label className="lb">{t.priceCur}
+            <AutoSubmitSelect form="f" className="f" name="cur" defaultValue={f.cur}>
+              <option value="">{t.all}</option>
+              <option value="LAK">₭ LAK</option>
+              <option value="USD">$ USD</option>
+              <option value="THB">฿ THB</option>
+            </AutoSubmitSelect>
+          </label>
           <label className="lb">{t.maxPrice}
-            <AutoSubmitSelect form="f" className="f" name="maxPrice" defaultValue={f.maxPrice}>
+            <AutoSubmitSelect key={f.cur} form="f" className="f" name="maxPrice" defaultValue={f.maxPrice}>
               <option value="">{t.any}</option>
-              {PRICE_STEPS_LAK.map((v) => <option key={v} value={String(v)}>{formatMoney(v, currency)}</option>)}
+              {PRICE_STEPS[priceCur(f.cur)].map((v) => <option key={v} value={String(v)}>{formatMoney(v, priceCur(f.cur))}</option>)}
             </AutoSubmitSelect>
           </label>
           <label className="lb">{t.yearFrom}
@@ -130,7 +139,7 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
           </div>
           {items.length === 0 && <div className="empty">{t.noResults}</div>}
           <div className="grid">
-            {items.map((l) => <ListingCard key={l.id} l={l} t={t} lang={lang} currency={currency} />)}
+            {items.map((l) => <ListingCard key={l.id} l={l} t={t} lang={lang} />)}
           </div>
           {pages > 1 && (
             <nav className="pager" aria-label="Pages">

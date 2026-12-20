@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getPrefs } from '@/lib/prefs';
 import { getListing } from '@/lib/listings';
-import { CURRENCIES, provinceName, typeName } from '@/lib/constants';
+import { provinceName, typeName } from '@/lib/constants';
 import { formatMoney } from '@/lib/money';
 import { papersLabel, timeAgo } from '@/lib/i18n';
 import { maskedPhone } from '@/lib/phone';
@@ -20,13 +20,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const title = `${l.brand} ${l.model} ${l.year}`;
   return {
     title,
-    description: `${title} · ${l.km.toLocaleString('en-US')} km · ${formatMoney(l.price_lak, 'LAK')} · ${provinceName(l.province, 'lo')}`,
+    description: `${title} · ${l.km.toLocaleString('en-US')} km · ${formatMoney(l.price, l.currency)} · ${provinceName(l.province, 'lo')}`,
     openGraph: { title, images: l.photos[0] ? [l.photos[0]] : [] },
   };
 }
 
 export default async function BikePage({ params, searchParams }: Props) {
-  const { lang, currency, t } = await getPrefs();
+  const { lang, t } = await getPrefs();
   const { id } = await params;
   const posted = (await searchParams).posted === '1';
   const l = await getListing(id);
@@ -81,10 +81,7 @@ export default async function BikePage({ params, searchParams }: Props) {
         <aside className="detail-side">
           <section className="panel" style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 10 }}>
             <h1 style={{ margin: 0, fontSize: 24, lineHeight: 1.3 }}>{title}</h1>
-            <span className="price" style={{ fontSize: 28 }}>{formatMoney(l.price_lak, currency)}</span>
-            <span style={{ fontSize: 13, color: 'var(--muted)' }}>
-              {CURRENCIES.filter((c) => c !== currency).map((c) => '≈ ' + formatMoney(l.price_lak, c)).join('  ·  ')}
-            </span>
+            <span className="price" style={{ fontSize: 28 }}>{formatMoney(l.price, l.currency)}</span>
             <span style={{ fontSize: 14, color: 'var(--ink-2)' }}>{provinceName(l.province, lang)} · {t.posted} {timeAgo(t, lang, l.created_at)}</span>
           </section>
           <section className="panel contact">

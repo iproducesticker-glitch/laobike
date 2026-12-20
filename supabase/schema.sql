@@ -22,7 +22,6 @@ create table if not exists public.listings (
   description     text check (char_length(description) <= 3000),
   price           bigint not null check (price > 0),
   currency        text not null check (currency in ('LAK','USD','THB')),
-  price_lak       bigint not null check (price_lak > 0),
   province        text not null,
   district        text,
   photos          text[] not null default '{}',
@@ -34,7 +33,7 @@ create table if not exists public.listings (
 );
 
 create index if not exists listings_live_created on public.listings (is_live, created_at desc);
-create index if not exists listings_price on public.listings (price_lak);
+create index if not exists listings_price on public.listings (currency, price);
 create index if not exists listings_user on public.listings (user_id);
 
 -- Fast "contains" search on the search text (honda / pcx / 160 ...)

@@ -6,7 +6,6 @@ import { getPrefs } from '@/lib/prefs';
 import { displayName, getUser, isAdmin } from '@/lib/auth';
 import { isSupabaseConfigured } from '@/lib/supabase/config';
 import { setLanguage } from './actions/prefs';
-import { CurrencySelect } from '@/components/CurrencySelect';
 import { LogoMark, PlusIcon } from '@/components/Icons';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
@@ -21,7 +20,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { themeColor: '#0F4C5C', width: 'device-width', initialScale: 1 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const { lang, currency, t } = await getPrefs();
+  const { lang, t } = await getPrefs();
   const user = await getUser();
   const name = user ? displayName(user) : '';
   const avatar = user?.user_metadata?.avatar_url as string | undefined;
@@ -44,7 +43,6 @@ export default async function RootLayout({ children }: { children: React.ReactNo
                 <button type="submit" name="lang" value="lo" aria-pressed={lang === 'lo'}>ລາວ</button>
                 <button type="submit" name="lang" value="en" aria-pressed={lang === 'en'}>EN</button>
               </form>
-              <CurrencySelect value={currency} label={t.currency} />
               {user ? (
                 <span className="user-chip">
                   <span className="avatar">
@@ -68,7 +66,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <footer className="site-footer">
             <div className="wrap">
               <span>laobike.com · {t.footer}</span>
-              <span>{t.rateNote}</span>
+              <span>{t.priceNote}</span>
             </div>
           </footer>
         </div>

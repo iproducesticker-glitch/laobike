@@ -4,7 +4,7 @@ import { getPrefs } from '@/lib/prefs';
 import { getUser, isAdmin } from '@/lib/auth';
 import { isSupabaseConfigured } from '@/lib/supabase/config';
 import { supabaseAdmin } from '@/lib/supabase/server';
-import { FREE_LISTING_LIMIT, provinceName } from '@/lib/constants';
+import { FREE_LISTING_LIMIT, provinceName, type Currency } from '@/lib/constants';
 import { formatMoney } from '@/lib/money';
 import { timeAgo } from '@/lib/i18n';
 import { MailIcon } from '@/components/Icons';
@@ -13,11 +13,11 @@ import { setListingLive } from './actions';
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Admin', robots: { index: false } };
 
-interface Row { id: string; brand: string; model: string; year: number; seller_name: string; province: string; price_lak: number; reveals: number; is_live: boolean; created_at: string; user_id: string }
+interface Row { id: string; brand: string; model: string; year: number; seller_name: string; province: string; price: number; currency: Currency; reveals: number; is_live: boolean; created_at: string; user_id: string }
 interface Mail { id: number; subject: string; status: string; created_at: string }
 
 export default async function Admin() {
-  const { lang, currency, t } = await getPrefs();
+  const { lang, t } = await getPrefs();
   if (!isSupabaseConfigured()) return <div className="empty">{t.notConfigured}</div>;
   const user = await getUser();
   if (!user) redirect('/signin?next=/admin');
@@ -26,7 +26,7 @@ export default async function Admin() {
   const db = supabaseAdmin();
   const since = new Date(Date.now() - 86400000).toISOString();
   const [rowsRes, liveRes, newRes, mailRes] = await Promise.all([
-    db.from('listings').select('id,brand,model,year,seller_name,province,price_lak,reveals,is_live,created_at,user_id').order('created_at', { ascending: false }).limit(200),
+    db.from('listings').select('id,brand,model,year,seller_name,province,price,currency,reveals,is_live,created_at,user_id').order('created_at', { ascending: false }).limit(200),
     db.from('listings').select('id', { count: 'exact', head: true }).eq('is_live', true),
     db.from('listings').select('id', { count: 'exact', head: true }).gte('created_at', since),
     db.from('email_log').select('id,subject,status,created_at').order('created_at', { ascending: false }).limit(10),
@@ -75,7 +75,7 @@ export default async function Admin() {
                     <td><Link href={`/bike/${r.id}`} style={{ fontWeight: 600 }}>{r.brand} {r.model} {r.year}</Link><br /><span style={{ fontSize: 12, color: 'var(--muted)' }}>{timeAgo(t, lang, r.created_at)}</span></td>
                     <td>{r.seller_name}</td>
                     <td>{provinceName(r.province, lang)}</td>
-                    <td>{formatMoney(r.price_lak, currency)}</td>
+                    <td>{formatMoney(r.price, r.currency)}</td>
                     <td><strong style={{ fontSize: 16 }}>{r.reveals}</strong></td>
                     <td><span className={`status ${r.is_live ? 'status-live' : 'status-hidden'}`}>{r.is_live ? t.live : t.hidden}</span></td>
                     <td>

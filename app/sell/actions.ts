@@ -2,7 +2,7 @@
 import { redirect } from 'next/navigation';
 import { displayName, getUser, providerOf } from '@/lib/auth';
 import { BIKE_TYPES, BRANDS, CURRENCIES, MAX_PHOTOS, PAPERS, PROVINCES, provinceName, type Currency, type Papers } from '@/lib/constants';
-import { toLak, formatMoney } from '@/lib/money';
+import { formatMoney } from '@/lib/money';
 import { normalizeLaoPhone } from '@/lib/phone';
 import { buildSearchText } from '@/lib/search';
 import { SUPABASE_URL } from '@/lib/supabase/config';
@@ -45,7 +45,7 @@ export async function createListing(input: NewListingInput): Promise<{ error: 'a
     seller_provider: providerOf(user),
     brand, model, type, year, cc, km, color, papers,
     description: clip(input.desc, 3000) || null,
-    price, currency, price_lak: toLak(price, currency),
+    price, currency,
     province, district: clip(input.district, 60) || null,
     photos,
     search_text: buildSearchText({ brand, model, year, cc, type, province, color }),
@@ -70,7 +70,7 @@ export async function createListing(input: NewListingInput): Promise<{ error: 'a
   const site = process.env.NEXT_PUBLIC_SITE_URL || 'https://laobike.com';
   const subject = `ປະກາດໃໝ່: ${brand} ${model} ${year}`;
   const html = `<h2>${escapeHtml(subject)}</h2>
-<p><b>ລາຄາ:</b> ${escapeHtml(formatMoney(row.price_lak, 'LAK'))}<br>
+<p><b>ລາຄາ:</b> ${escapeHtml(formatMoney(price, currency))}<br>
 <b>ແຂວງ:</b> ${escapeHtml(provinceName(province, 'lo'))}<br>
 <b>ຜູ້ຂາຍ:</b> ${escapeHtml(row.seller_name)} (${escapeHtml(user.email ?? '')}, ${escapeHtml(row.seller_provider)})<br>
 <b>ຮູບ:</b> ${photos.length}</p>

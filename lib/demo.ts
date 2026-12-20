@@ -9,11 +9,11 @@ const SEED: [string, string, number, string, number, number, number, string, str
   ['Honda', 'Scoopy i', 2020, 'scooter', 110, 21000, 19800000, 'lpb', 'ຄຳແພງ', 3, 9, 'full'],
   ['Honda', 'PCX 160', 2023, 'scooter', 160, 6500, 62000000, 'vtc', 'ວິໄລພອນ', 0, 5, 'full'],
   ['Yamaha', 'Exciter 155', 2021, 'manual', 155, 15000, 39000000, 'cps', 'ທອງສະຫວັນ', 4, 16, 'use'],
-  ['Kawasaki', 'Ninja 400', 2020, 'big', 399, 12000, 145000000, 'vtc', 'ອານຸສອນ', 6, 42, 'full'],
+  ['Kawasaki', 'Ninja 400', 2020, 'big', 399, 12000, 6800, 'vtc', 'ອານຸສອນ', 6, 42, 'full'],
   ['Honda', 'Dream 110', 2018, 'manual', 100, 40000, 11000000, 'km', 'ບົວລາ', 8, 7, 'raw'],
   ['Suzuki', 'Smash 115', 2017, 'manual', 115, 45000, 8500000, 'odx', 'ສີສຸພັນ', 9, 3, 'raw'],
   ['Honda', 'ADV 160', 2023, 'scooter', 160, 4200, 70000000, 'vtp', 'ພູວົງ', 1, 19, 'full'],
-  ['Yamaha', 'Grand Filano', 2022, 'scooter', 125, 11000, 33000000, 'xyb', 'ມະນີວັນ', 2, 8, 'use'],
+  ['Yamaha', 'Grand Filano', 2022, 'scooter', 125, 11000, 52000, 'xyb', 'ມະນີວັນ', 2, 8, 'use'],
   ['Honda', 'CBR150R', 2021, 'sport', 150, 14000, 52000000, 'vtc', 'ຈັນທະວີ', 7, 21, 'full'],
 ];
 
@@ -30,8 +30,7 @@ export const DEMO_LISTINGS: Listing[] = SEED.map((s, i) => ({
   cc: s[4],
   km: s[5],
   price: s[6],
-  currency: 'LAK',
-  price_lak: s[6],
+  currency: s[1] === 'Ninja 400' ? 'USD' : s[1] === 'Grand Filano' ? 'THB' : 'LAK',
   province: s[7],
   district: null,
   color: null,

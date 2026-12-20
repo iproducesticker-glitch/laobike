@@ -1,12 +1,11 @@
 import Link from 'next/link';
 import type { Listing } from '@/lib/listings';
-import type { Currency } from '@/lib/constants';
 import { provinceName } from '@/lib/constants';
 import { formatMoney } from '@/lib/money';
 import { timeAgo, type Lang, type T } from '@/lib/i18n';
 import { BikeIcon, tintFor } from './Icons';
 
-export function ListingCard({ l, t, lang, currency }: { l: Listing; t: T; lang: Lang; currency: Currency }) {
+export function ListingCard({ l, t, lang }: { l: Listing; t: T; lang: Lang }) {
   const isNew = Date.now() - new Date(l.created_at).getTime() < 36 * 3600 * 1000;
   return (
     <Link href={`/bike/${l.id}`} className="card">
@@ -17,7 +16,7 @@ export function ListingCard({ l, t, lang, currency }: { l: Listing; t: T; lang: 
       </div>
       <div className="card-body">
         <span className="card-title">{l.brand} {l.model}</span>
-        <span className="price" style={{ fontSize: 19 }}>{formatMoney(l.price_lak, currency)}</span>
+        <span className="price" style={{ fontSize: 19 }}>{formatMoney(l.price, l.currency)}</span>
         <span className="meta">{l.year} · {l.cc}cc · {l.km.toLocaleString('en-US')} {t.km}</span>
         <span className="card-foot"><span>{provinceName(l.province, lang)}</span><span>{timeAgo(t, lang, l.created_at)}</span></span>
       </div>

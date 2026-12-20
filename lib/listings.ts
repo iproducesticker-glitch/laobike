@@ -1,4 +1,4 @@
-import { CC_BANDS, PAPERS, type Currency, type Papers } from './constants.ts';
+import { CC_BANDS, CURRENCIES, PAPERS, type Currency, type Papers } from './constants.ts';
 import { buildSearchText, matchesTokens, searchTokens } from './search.ts';
 import { isSupabaseConfigured } from './supabase/config.ts';
 import { supabaseServer } from './supabase/server.ts';
@@ -19,7 +19,6 @@ export interface Listing {
   description: string | null;
   price: number;
   currency: Currency;
-  price_lak: number;
   province: string;
   district: string | null;
   photos: string[];
@@ -30,7 +29,7 @@ export interface Listing {
 }
 
 export const PUBLIC_COLUMNS =
-  'id,seller_name,seller_provider,brand,model,type,year,cc,km,color,papers,description,price,currency,price_lak,province,district,photos,phone_last2,reveals,is_live,created_at';
+  'id,seller_name,seller_provider,brand,model,type,year,cc,km,color,papers,description,price,currency,province,district,photos,phone_last2,reveals,is_live,created_at';
 
 export const PAGE_SIZE = 24;
 
@@ -39,6 +38,7 @@ export interface Filters {
   province: string;
   type: string;
   brand: string;
+  cur: string;
   maxPrice: string;
   minYear: string;
   cc: string;
@@ -61,6 +61,7 @@ export function parseFilters(sp: Params): Filters {
     province: one('province'),
     type: one('type'),
     brand: one('brand'),
+    cur: (CURRENCIES as string[]).includes(one('cur')) ? one('cur') : '',
     maxPrice: /^\d+$/.test(one('maxPrice')) ? one('maxPrice') : '',
     minYear: /^\d{4}$/.test(one('minYear')) ? one('minYear') : '',
     cc: one('cc') in CC_BANDS ? one('cc') : '',
@@ -99,7 +100,8 @@ export async function searchListings(f: Filters): Promise<SearchResult> {
         (!f.province || l.province === f.province) &&
         (!f.type || l.type === f.type) &&
         (!f.brand || l.brand === f.brand) &&
-        (!f.maxPrice || l.price_lak <= Number(f.maxPrice)) &&
+        (!f.cur || l.currency === f.cur) &&
+        (!f.maxPrice || (l.currency === (f.cur || 'LAK') && l.price <= Number(f.maxPrice))) &&
         (!f.minYear || l.year >= Number(f.minYear)) &&
         (!f.cc || (l.cc >= CC_BANDS[f.cc][0] && l.cc <= CC_BANDS[f.cc][1])) &&
         (!f.maxKm || l.km <= Number(f.maxKm)) &&
@@ -107,8 +109,8 @@ export async function searchListings(f: Filters): Promise<SearchResult> {
     );
     const sorters = {
       new: (a: Listing, b: Listing) => b.created_at.localeCompare(a.created_at),
-      low: (a: Listing, b: Listing) => a.price_lak - b.price_lak,
-      high: (a: Listing, b: Listing) => b.price_lak - a.price_lak,
+      low: (a: Listing, b: Listing) => a.currency.localeCompare(b.currency) || a.price - b.price,
+      high: (a: Listing, b: Listing) => a.currency.localeCompare(b.currency) || b.price - a.price,
       km: (a: Listing, b: Listing) => a.km - b.km,
     };
     list = list.slice().sort(sorters[f.sort]);
@@ -122,13 +124,16 @@ export async function searchListings(f: Filters): Promise<SearchResult> {
   if (f.province) q = q.eq('province', f.province);
   if (f.type) q = q.eq('type', f.type);
   if (f.brand) q = q.eq('brand', f.brand);
-  if (f.maxPrice) q = q.lte('price_lak', Number(f.maxPrice));
+  if (f.cur) q = q.eq('currency', f.cur);
+  // A max price only means something in one currency: without a chosen currency it applies to kip.
+  if (f.maxPrice) q = q.eq('currency', f.cur || 'LAK').lte('price', Number(f.maxPrice));
   if (f.minYear) q = q.gte('year', Number(f.minYear));
   if (f.cc) q = q.gte('cc', CC_BANDS[f.cc][0]).lte('cc', CC_BANDS[f.cc][1]);
   if (f.maxKm) q = q.lte('km', Number(f.maxKm));
   if (f.papers) q = q.eq('papers', f.papers);
-  if (f.sort === 'low') q = q.order('price_lak', { ascending: true });
-  else if (f.sort === 'high') q = q.order('price_lak', { ascending: false });
+  // Prices in different currencies are never converted, so price order groups by currency first.
+  if (f.sort === 'low') q = q.order('currency').order('price', { ascending: true });
+  else if (f.sort === 'high') q = q.order('currency').order('price', { ascending: false });
   else if (f.sort === 'km') q = q.order('km', { ascending: true });
   q = q.order('created_at', { ascending: false }).range(from, from + PAGE_SIZE - 1);
 
