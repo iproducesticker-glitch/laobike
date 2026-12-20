@@ -1,0 +1,157 @@
+import { CC_BANDS, PAPERS, type Currency, type Papers } from './constants.ts';
+import { buildSearchText, matchesTokens, searchTokens } from './search.ts';
+import { isSupabaseConfigured } from './supabase/config.ts';
+import { supabaseServer } from './supabase/server.ts';
+import { DEMO_LISTINGS } from './demo.ts';
+
+export interface Listing {
+  id: string;
+  seller_name: string;
+  seller_provider: string;
+  brand: string;
+  model: string;
+  type: string;
+  year: number;
+  cc: number;
+  km: number;
+  color: string | null;
+  papers: Papers;
+  description: string | null;
+  price: number;
+  currency: Currency;
+  price_lak: number;
+  province: string;
+  district: string | null;
+  photos: string[];
+  phone_last2: string;
+  reveals: number;
+  is_live: boolean;
+  created_at: string;
+}
+
+export const PUBLIC_COLUMNS =
+  'id,seller_name,seller_provider,brand,model,type,year,cc,km,color,papers,description,price,currency,price_lak,province,district,photos,phone_last2,reveals,is_live,created_at';
+
+export const PAGE_SIZE = 24;
+
+export interface Filters {
+  q: string;
+  province: string;
+  type: string;
+  brand: string;
+  maxPrice: string;
+  minYear: string;
+  cc: string;
+  maxKm: string;
+  papers: string;
+  sort: 'new' | 'low' | 'high' | 'km';
+  page: number;
+}
+
+type Params = Record<string, string | string[] | undefined>;
+
+export function parseFilters(sp: Params): Filters {
+  const one = (k: string) => {
+    const v = sp[k];
+    return (Array.isArray(v) ? v[0] : v ?? '').slice(0, 100);
+  };
+  const sort = one('sort');
+  return {
+    q: one('q'),
+    province: one('province'),
+    type: one('type'),
+    brand: one('brand'),
+    maxPrice: /^\d+$/.test(one('maxPrice')) ? one('maxPrice') : '',
+    minYear: /^\d{4}$/.test(one('minYear')) ? one('minYear') : '',
+    cc: one('cc') in CC_BANDS ? one('cc') : '',
+    maxKm: /^\d+$/.test(one('maxKm')) ? one('maxKm') : '',
+    papers: (PAPERS as string[]).includes(one('papers')) ? one('papers') : '',
+    sort: (['new', 'low', 'high', 'km'] as const).find((s) => s === sort) ?? 'new',
+    page: Math.max(1, Math.min(500, parseInt(one('page') || '1', 10) || 1)),
+  };
+}
+
+/** Builds a URL for the home page with the given filters, dropping empty ones. */
+export function filtersHref(f: Partial<Filters>): string {
+  const p = new URLSearchParams();
+  for (const [k, v] of Object.entries(f)) {
+    if (v === '' || v === undefined || (k === 'sort' && v === 'new') || (k === 'page' && v === 1)) continue;
+    p.set(k, String(v));
+  }
+  const s = p.toString();
+  return s ? `/?${s}` : '/';
+}
+
+export interface SearchResult {
+  items: Listing[];
+  total: number;
+  demo: boolean;
+}
+
+export async function searchListings(f: Filters): Promise<SearchResult> {
+  const tokens = searchTokens(f.q);
+  const from = (f.page - 1) * PAGE_SIZE;
+
+  if (!isSupabaseConfigured()) {
+    let list = DEMO_LISTINGS.filter((l) => l.is_live && matchesTokens(buildSearchText(l), tokens));
+    list = list.filter(
+      (l) =>
+        (!f.province || l.province === f.province) &&
+        (!f.type || l.type === f.type) &&
+        (!f.brand || l.brand === f.brand) &&
+        (!f.maxPrice || l.price_lak <= Number(f.maxPrice)) &&
+        (!f.minYear || l.year >= Number(f.minYear)) &&
+        (!f.cc || (l.cc >= CC_BANDS[f.cc][0] && l.cc <= CC_BANDS[f.cc][1])) &&
+        (!f.maxKm || l.km <= Number(f.maxKm)) &&
+        (!f.papers || l.papers === f.papers),
+    );
+    const sorters = {
+      new: (a: Listing, b: Listing) => b.created_at.localeCompare(a.created_at),
+      low: (a: Listing, b: Listing) => a.price_lak - b.price_lak,
+      high: (a: Listing, b: Listing) => b.price_lak - a.price_lak,
+      km: (a: Listing, b: Listing) => a.km - b.km,
+    };
+    list = list.slice().sort(sorters[f.sort]);
+    return { items: list.slice(from, from + PAGE_SIZE), total: list.length, demo: true };
+  }
+
+  const supabase = await supabaseServer();
+  let q = supabase.from('listings').select(PUBLIC_COLUMNS, { count: 'exact' }).eq('is_live', true);
+  // Every word must appear in the listing's search text: "honda pcx 160" narrows, "pcx" alone widens.
+  for (const tok of tokens) q = q.like('search_text', `%${tok}%`);
+  if (f.province) q = q.eq('province', f.province);
+  if (f.type) q = q.eq('type', f.type);
+  if (f.brand) q = q.eq('brand', f.brand);
+  if (f.maxPrice) q = q.lte('price_lak', Number(f.maxPrice));
+  if (f.minYear) q = q.gte('year', Number(f.minYear));
+  if (f.cc) q = q.gte('cc', CC_BANDS[f.cc][0]).lte('cc', CC_BANDS[f.cc][1]);
+  if (f.maxKm) q = q.lte('km', Number(f.maxKm));
+  if (f.papers) q = q.eq('papers', f.papers);
+  if (f.sort === 'low') q = q.order('price_lak', { ascending: true });
+  else if (f.sort === 'high') q = q.order('price_lak', { ascending: false });
+  else if (f.sort === 'km') q = q.order('km', { ascending: true });
+  q = q.order('created_at', { ascending: false }).range(from, from + PAGE_SIZE - 1);
+
+  const { data, count, error } = await q;
+  if (error) {
+    console.error('searchListings', error);
+    return { items: [], total: 0, demo: false };
+  }
+  return { items: (data ?? []) as unknown as Listing[], total: count ?? 0, demo: false };
+}
+
+export async function getListing(id: string): Promise<Listing | null> {
+  if (!isSupabaseConfigured()) return DEMO_LISTINGS.find((l) => l.id === id) ?? null;
+  if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
+  const supabase = await supabaseServer();
+  const { data } = await supabase.from('listings').select(PUBLIC_COLUMNS).eq('id', id).eq('is_live', true).maybeSingle();
+  return (data as unknown as Listing) ?? null;
+}
+
+/** Number of live listings, used for the "free until 1,000 bikes" counter. */
+export async function countLiveListings(): Promise<number> {
+  if (!isSupabaseConfigured()) return DEMO_LISTINGS.length;
+  const supabase = await supabaseServer();
+  const { count } = await supabase.from('listings').select('id', { count: 'exact', head: true }).eq('is_live', true);
+  return count ?? 0;
+}

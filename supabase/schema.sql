@@ -1,0 +1,118 @@
+-- LaoBike.com database. Run once in Supabase → SQL Editor → New query → Run.
+-- Safe to run again: it only creates what is missing.
+
+create extension if not exists pgcrypto;
+
+-- ---------------------------------------------------------------------------
+-- Listings (public part). The WhatsApp number is NOT here: see listing_contacts.
+-- ---------------------------------------------------------------------------
+create table if not exists public.listings (
+  id              uuid primary key default gen_random_uuid(),
+  user_id         uuid not null references auth.users(id) on delete cascade,
+  seller_name     text not null,
+  seller_provider text not null default 'google',
+  brand           text not null,
+  model           text not null check (char_length(model) between 1 and 80),
+  type            text not null check (type in ('scooter','manual','sport','big')),
+  year            int  not null check (year between 1970 and 2100),
+  cc              int  not null default 0 check (cc between 0 and 3000),
+  km              int  not null default 0 check (km between 0 and 2000000),
+  color           text,
+  papers          text not null check (papers in ('full','use','raw')),
+  description     text check (char_length(description) <= 3000),
+  price           bigint not null check (price > 0),
+  currency        text not null check (currency in ('LAK','USD','THB')),
+  price_lak       bigint not null check (price_lak > 0),
+  province        text not null,
+  district        text,
+  photos          text[] not null default '{}',
+  search_text     text not null default '',
+  phone_last2     text not null default '',
+  reveals         int  not null default 0,
+  is_live         boolean not null default true,
+  created_at      timestamptz not null default now()
+);
+
+create index if not exists listings_live_created on public.listings (is_live, created_at desc);
+create index if not exists listings_price on public.listings (price_lak);
+create index if not exists listings_user on public.listings (user_id);
+
+-- Fast "contains" search on the search text (honda / pcx / 160 ...)
+create extension if not exists pg_trgm;
+create index if not exists listings_search_trgm on public.listings using gin (search_text gin_trgm_ops);
+
+alter table public.listings enable row level security;
+
+drop policy if exists "anyone can read live listings" on public.listings;
+create policy "anyone can read live listings" on public.listings
+  for select using (is_live = true);
+
+drop policy if exists "owners can read their own listings" on public.listings;
+create policy "owners can read their own listings" on public.listings
+  for select using (auth.uid() = user_id);
+
+-- Inserts and admin changes go through the server with the service role key,
+-- so no insert/update/delete policies are given to visitors.
+
+-- ---------------------------------------------------------------------------
+-- WhatsApp numbers. No policies = nobody can read this table directly.
+-- Only the reveal_phone() function below hands a number out, and counts it.
+-- ---------------------------------------------------------------------------
+create table if not exists public.listing_contacts (
+  listing_id uuid primary key references public.listings(id) on delete cascade,
+  phone      text not null
+);
+alter table public.listing_contacts enable row level security;
+
+create or replace function public.reveal_phone(p_listing uuid, p_count boolean default true)
+returns text
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  v_phone text;
+begin
+  select c.phone into v_phone
+  from listing_contacts c join listings l on l.id = c.listing_id
+  where c.listing_id = p_listing and l.is_live;
+
+  if v_phone is not null and p_count then
+    update listings set reveals = reveals + 1 where id = p_listing;
+  end if;
+  return v_phone;
+end;
+$$;
+
+revoke all on function public.reveal_phone(uuid, boolean) from public;
+grant execute on function public.reveal_phone(uuid, boolean) to anon, authenticated;
+
+-- ---------------------------------------------------------------------------
+-- Log of admin email notices (shown on the admin page).
+-- ---------------------------------------------------------------------------
+create table if not exists public.email_log (
+  id         bigserial primary key,
+  listing_id uuid references public.listings(id) on delete set null,
+  subject    text not null,
+  status     text not null,   -- sent | failed | skipped
+  detail     text,
+  created_at timestamptz not null default now()
+);
+alter table public.email_log enable row level security;
+
+-- ---------------------------------------------------------------------------
+-- Photo storage: public bucket, each user uploads only into a folder named after their user id.
+-- ---------------------------------------------------------------------------
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('bike-photos', 'bike-photos', true, 5242880, array['image/jpeg','image/png','image/webp'])
+on conflict (id) do nothing;
+
+drop policy if exists "users upload own bike photos" on storage.objects;
+create policy "users upload own bike photos" on storage.objects
+  for insert to authenticated
+  with check (bucket_id = 'bike-photos' and (storage.foldername(name))[1] = auth.uid()::text);
+
+drop policy if exists "users delete own bike photos" on storage.objects;
+create policy "users delete own bike photos" on storage.objects
+  for delete to authenticated
+  using (bucket_id = 'bike-photos' and (storage.foldername(name))[1] = auth.uid()::text);

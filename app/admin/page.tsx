@@ -1,0 +1,107 @@
+import Link from 'next/link';
+import { redirect } from 'next/navigation';
+import { getPrefs } from '@/lib/prefs';
+import { getUser, isAdmin } from '@/lib/auth';
+import { isSupabaseConfigured } from '@/lib/supabase/config';
+import { supabaseAdmin } from '@/lib/supabase/server';
+import { FREE_LISTING_LIMIT, provinceName } from '@/lib/constants';
+import { formatMoney } from '@/lib/money';
+import { timeAgo } from '@/lib/i18n';
+import { MailIcon } from '@/components/Icons';
+import { setListingLive } from './actions';
+
+export const dynamic = 'force-dynamic';
+export const metadata = { title: 'Admin', robots: { index: false } };
+
+interface Row { id: string; brand: string; model: string; year: number; seller_name: string; province: string; price_lak: number; reveals: number; is_live: boolean; created_at: string; user_id: string }
+interface Mail { id: number; subject: string; status: string; created_at: string }
+
+export default async function Admin() {
+  const { lang, currency, t } = await getPrefs();
+  if (!isSupabaseConfigured()) return <div className="empty">{t.notConfigured}</div>;
+  const user = await getUser();
+  if (!user) redirect('/signin?next=/admin');
+  if (!isAdmin(user)) return <div className="empty">{t.adminOnly}</div>;
+
+  const db = supabaseAdmin();
+  const since = new Date(Date.now() - 86400000).toISOString();
+  const [rowsRes, liveRes, newRes, mailRes] = await Promise.all([
+    db.from('listings').select('id,brand,model,year,seller_name,province,price_lak,reveals,is_live,created_at,user_id').order('created_at', { ascending: false }).limit(200),
+    db.from('listings').select('id', { count: 'exact', head: true }).eq('is_live', true),
+    db.from('listings').select('id', { count: 'exact', head: true }).gte('created_at', since),
+    db.from('email_log').select('id,subject,status,created_at').order('created_at', { ascending: false }).limit(10),
+  ]);
+  const rows = (rowsRes.data ?? []) as Row[];
+  const mails = (mailRes.data ?? []) as Mail[];
+  const live = liveRes.count ?? 0;
+  const totalReveals = rows.reduce((a, r) => a + r.reveals, 0);
+  const sellers = new Set(rows.map((r) => r.user_id)).size;
+  const pct = Math.min(100, (live / FREE_LISTING_LIMIT) * 100);
+  const mailStatus = (s: string) => (s === 'sent' ? t.emailSent : s === 'failed' ? t.emailFailed : t.emailSkipped);
+
+  const stats = [
+    { k: t.statListings, v: live, note: `/ ${FREE_LISTING_LIMIT.toLocaleString('en-US')}` },
+    { k: t.statReveals, v: totalReveals, note: t.reveals },
+    { k: t.statNew, v: newRes.count ?? 0, note: '' },
+    { k: t.statUsers, v: sellers, note: 'Google · Facebook' },
+  ];
+
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+      <div>
+        <h1 style={{ margin: 0, fontSize: 28 }}>{t.adminTitle}</h1>
+        <p style={{ margin: '4px 0 0', color: 'var(--muted)', fontSize: 14 }}>{t.adminSub}</p>
+      </div>
+      <div className="stats">
+        {stats.map((s) => (
+          <div key={s.k} className="panel stat"><span>{s.k}</span><b>{s.v.toLocaleString('en-US')}</b><span style={{ fontSize: 12 }}>{s.note}</span></div>
+        ))}
+      </div>
+      <section className="panel" style={{ padding: '18px 20px', display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', flexWrap: 'wrap', gap: 8, fontSize: 14 }}>
+          <strong>{t.feeProgress}</strong><span style={{ color: 'var(--muted)' }}>{live.toLocaleString('en-US')} / {FREE_LISTING_LIMIT.toLocaleString('en-US')}</span>
+        </div>
+        <div style={{ height: 12, background: '#E9EDF0', borderRadius: 6, overflow: 'hidden' }}><div style={{ height: '100%', width: pct + '%', background: 'var(--brand)' }} /></div>
+      </section>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 18, alignItems: 'flex-start' }}>
+        <section className="panel" style={{ flex: '999 1 600px', minWidth: 0, padding: '18px 0 6px' }}>
+          <h2 style={{ margin: '0 20px 10px', fontSize: 17 }}>{t.allListings}</h2>
+          <div style={{ overflowX: 'auto' }}>
+            <table>
+              <thead><tr><th scope="col">{t.listing}</th><th scope="col">{t.seller}</th><th scope="col">{t.province}</th><th scope="col">{t.price}</th><th scope="col">{t.reveals}</th><th scope="col">{t.status}</th><th scope="col"><span className="sr-only">Action</span></th></tr></thead>
+              <tbody>
+                {rows.map((r) => (
+                  <tr key={r.id}>
+                    <td><Link href={`/bike/${r.id}`} style={{ fontWeight: 600 }}>{r.brand} {r.model} {r.year}</Link><br /><span style={{ fontSize: 12, color: 'var(--muted)' }}>{timeAgo(t, lang, r.created_at)}</span></td>
+                    <td>{r.seller_name}</td>
+                    <td>{provinceName(r.province, lang)}</td>
+                    <td>{formatMoney(r.price_lak, currency)}</td>
+                    <td><strong style={{ fontSize: 16 }}>{r.reveals}</strong></td>
+                    <td><span className={`status ${r.is_live ? 'status-live' : 'status-hidden'}`}>{r.is_live ? t.live : t.hidden}</span></td>
+                    <td>
+                      <form action={setListingLive}>
+                        <input type="hidden" name="id" value={r.id} />
+                        <input type="hidden" name="live" value={r.is_live ? '0' : '1'} />
+                        <button type="submit" className="small-btn">{r.is_live ? t.hide : t.show}</button>
+                      </form>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+        <section className="panel" style={{ flex: '1 1 280px', padding: '18px 20px', display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <h2 style={{ margin: 0, fontSize: 17, display: 'flex', alignItems: 'center', gap: 8 }}><MailIcon />{t.emailLog}</h2>
+          <p style={{ margin: 0, fontSize: 13, color: 'var(--muted)' }}>{t.emailLogSub}</p>
+          {mails.map((m) => (
+            <div key={m.id} style={{ border: '1px solid var(--line)', borderRadius: 10, padding: '10px 12px', display: 'flex', flexDirection: 'column', gap: 2 }}>
+              <span style={{ fontSize: 14, fontWeight: 600 }}>{m.subject}</span>
+              <span style={{ fontSize: 12, color: 'var(--muted)' }}>{timeAgo(t, lang, m.created_at)} · {mailStatus(m.status)}</span>
+            </div>
+          ))}
+        </section>
+      </div>
+    </div>
+  );
+}
