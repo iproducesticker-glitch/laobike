@@ -1,10 +1,10 @@
 export function LogoMark() {
   return (
     <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
-      <rect width="36" height="36" rx="9" fill="#F59F00" />
-      <circle cx="11" cy="23" r="5" fill="none" stroke="#0F4C5C" strokeWidth="2.5" />
-      <circle cx="26" cy="23" r="5" fill="none" stroke="#0F4C5C" strokeWidth="2.5" />
-      <path d="M11 23l6-8h6l3 8M17 15l-2-4h-3" fill="none" stroke="#0F4C5C" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+      <rect width="36" height="36" rx="10" fill="#1D5BFF" />
+      <circle cx="11" cy="23" r="5" fill="none" stroke="#fff" strokeWidth="2.5" />
+      <circle cx="26" cy="23" r="5" fill="none" stroke="#fff" strokeWidth="2.5" />
+      <path d="M11 23l6-8h6l3 8M17 15l-2-4h-3" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
     </svg>
   );
 }
@@ -31,9 +31,33 @@ export const LockIcon = () => (<svg width="16" height="16" viewBox="0 0 24 24" s
 export const PhotoIcon = () => (<svg width="32" height="32" viewBox="0 0 24 24" strokeWidth="2" {...common} stroke="#0F4C5C"><rect x="3" y="5" width="18" height="14" rx="2" /><circle cx="9" cy="11" r="2" /><path d="M21 17l-5-5-8 7" /></svg>);
 export const MailIcon = () => (<svg width="18" height="18" viewBox="0 0 24 24" strokeWidth="2" {...common}><rect x="3" y="5" width="18" height="14" rx="2" /><path d="M3 7l9 6 9-6" /></svg>);
 
-export const TINTS = ['#E3EEF1', '#F3EBDD', '#E7EEE3', '#EEE6F0', '#E9ECF5', '#F4E4E1'];
+export const TINTS = ['#E8EFFF', '#E6F6F3', '#FFF1E3', '#F1EBFF', '#E9F3FF', '#FDEBEF'];
 export function tintFor(id: string): string {
   let h = 0;
   for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
   return TINTS[h % TINTS.length];
+}
+
+export const HeartIcon = () => (<svg width="18" height="18" viewBox="0 0 24 24" strokeWidth="2.2" {...common}><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z" /></svg>);
+export const FilterIcon = () => (<svg width="22" height="22" viewBox="0 0 24 24" strokeWidth="2" {...common}><path d="M4 7h10M18 7h2M4 17h4M12 17h8" /><circle cx="16" cy="7" r="2" /><circle cx="10" cy="17" r="2" /></svg>);
+
+/** Colourful tiles for the bike-type shortcuts on the home page. */
+export function CategoryIcon({ code }: { code: string }) {
+  const c: Record<string, [string, string]> = { '': ['#E8EFFF', '#1D5BFF'], scooter: ['#E3F7F2', '#0E9F7E'], manual: ['#FFF1E3', '#F07A12'], sport: ['#FDE8EC', '#E0294F'], big: ['#F1EBFF', '#7A4DF0'] };
+  const [bg, fg] = c[code] ?? c[''];
+  return (
+    <span className="cat-ic" style={{ background: bg }}>
+      {code === '' ? (
+        <svg width="28" height="28" viewBox="0 0 24 24" fill={fg} aria-hidden="true"><rect x="3" y="3" width="8" height="8" rx="2.5" /><rect x="13" y="3" width="8" height="8" rx="2.5" opacity=".6" /><rect x="3" y="13" width="8" height="8" rx="2.5" opacity=".6" /><rect x="13" y="13" width="8" height="8" rx="2.5" /></svg>
+      ) : (
+        <svg width="34" height="34" viewBox="0 0 48 32" aria-hidden="true" fill="none" stroke={fg} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round">
+          <circle cx="10" cy="22" r="7" fill={bg} /><circle cx="38" cy="22" r="7" fill={bg} />
+          {code === 'scooter' && <path d="M10 22h14l4-10h6l4 10M28 12l-2-6h-4" />}
+          {code === 'manual' && <path d="M10 22l8-10h10l4 5h6M28 12l-3-6h-5M18 12l5 10h8" />}
+          {code === 'sport' && <path d="M10 22l9-11 12 1 7 10M19 11l6-5h7l-1 6" />}
+          {code === 'big' && <path d="M10 22l7-12h13l8 12M17 10l-2-5M30 10l4-4M20 16h10" />}
+        </svg>
+      )}
+    </span>
+  );
 }

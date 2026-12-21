@@ -8,6 +8,7 @@ import { papersLabel, timeAgo } from '@/lib/i18n';
 import { maskedPhone } from '@/lib/phone';
 import { Gallery } from '@/components/Gallery';
 import { RevealPhone } from '@/components/RevealPhone';
+import { SaveButton } from '@/components/SaveButton';
 import { CheckIcon, tintFor } from '@/components/Icons';
 
 export const dynamic = 'force-dynamic';
@@ -63,7 +64,10 @@ export default async function BikePage({ params, searchParams }: Props) {
       <Link href="/" style={{ fontWeight: 600, display: 'inline-flex', minHeight: 44, alignItems: 'center', marginBottom: 8 }}>← {t.back}</Link>
       <div className="detail">
         <div className="detail-main">
-          <Gallery photos={l.photos} tint={tintFor(l.id)} alt={title} />
+          <div style={{ position: 'relative', width: '100%', display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <Gallery photos={l.photos} tint={tintFor(l.id)} alt={title} />
+            <SaveButton id={l.id} labels={{ save: t.save, unsave: t.unsave }} />
+          </div>
           <section className="panel" style={{ padding: 20 }}>
             <h2 style={{ margin: '0 0 12px', fontSize: 18 }}>{t.specs}</h2>
             <div className="specs">
