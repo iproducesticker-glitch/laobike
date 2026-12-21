@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getPrefs } from '@/lib/prefs';
 import { getListing } from '@/lib/listings';
+import { getUser, isAdmin } from '@/lib/auth';
 import { provinceName, typeName } from '@/lib/constants';
 import { formatMoney } from '@/lib/money';
 import { papersLabel, timeAgo } from '@/lib/i18n';
@@ -30,8 +31,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function BikePage({ params, searchParams }: Props) {
   const { lang, t } = await getPrefs();
   const { id } = await params;
-  const posted = (await searchParams).posted === '1';
-  const l = await getListing(id);
+  const sp = await searchParams;
+  const posted = sp.posted === '1';
+  const edited = sp.edited === '1';
+  const [l, user] = await Promise.all([getListing(id), getUser()]);
+  const admin = isAdmin(user);
 
   if (!l) {
     return (
@@ -62,7 +66,15 @@ export default async function BikePage({ params, searchParams }: Props) {
           <div className="wrap"><CheckIcon />{t.toastPosted}</div>
         </div>
       )}
-      <Link href="/" style={{ fontWeight: 600, display: 'inline-flex', minHeight: 44, alignItems: 'center', marginBottom: 8 }}>← {t.back}</Link>
+      {edited && (
+        <div className="banner banner-ok" role="status" style={{ borderRadius: 12, border: '1px solid #B7DFC3', marginBottom: 16 }}>
+          <div className="wrap"><CheckIcon />{t.toastEdited}</div>
+        </div>
+      )}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, marginBottom: 8 }}>
+        <Link href="/" style={{ fontWeight: 600, display: 'inline-flex', minHeight: 44, alignItems: 'center' }}>← {t.back}</Link>
+        {admin && <Link href={`/admin/edit/${l.id}`} className="btn btn-primary" style={{ minHeight: 40, padding: '0 18px', borderRadius: 999 }}>✎ {t.edit}</Link>}
+      </div>
       <div className="detail">
         <div className="detail-main">
           <div style={{ position: 'relative', width: '100%', display: 'flex', flexDirection: 'column', gap: 10 }}>

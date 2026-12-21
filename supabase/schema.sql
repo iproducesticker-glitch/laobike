@@ -127,6 +127,47 @@ create table if not exists public.email_log (
 alter table public.email_log enable row level security;
 
 -- ---------------------------------------------------------------------------
+-- Sold bikes. sold_at marks a listing as sold (it is also hidden); sales_log keeps a copy for the admin,
+-- even if the listing is deleted later.
+-- ---------------------------------------------------------------------------
+alter table public.listings add column if not exists sold_at timestamptz;
+
+create table if not exists public.sales_log (
+  id          bigserial primary key,
+  listing_id  uuid references public.listings(id) on delete set null,
+  user_id     uuid references auth.users(id) on delete set null,
+  seller_name text not null,
+  brand       text not null,
+  model       text not null,
+  year        int not null,
+  price       bigint not null,
+  currency    text not null,
+  province    text not null,
+  reveals     int not null default 0,
+  posted_at   timestamptz not null,
+  sold_at     timestamptz not null default now(),
+  marked_by   text not null default 'seller'   -- seller | admin
+);
+create index if not exists sales_log_sold_idx on public.sales_log (sold_at desc);
+alter table public.sales_log enable row level security;
+
+-- ---------------------------------------------------------------------------
+-- Feedback from visitors (the comment button). Only the server (service role) reads or writes it.
+-- ---------------------------------------------------------------------------
+create table if not exists public.feedback (
+  id         bigserial primary key,
+  message    text not null check (char_length(message) between 1 and 2000),
+  contact    text,
+  page       text,
+  user_id    uuid references auth.users(id) on delete set null,
+  user_email text,
+  ip_hash    text,
+  created_at timestamptz not null default now()
+);
+create index if not exists feedback_created_idx on public.feedback (created_at desc);
+alter table public.feedback enable row level security;
+
+-- ---------------------------------------------------------------------------
 -- Photo storage: public bucket, each user uploads only into a folder named after their user id.
 -- ---------------------------------------------------------------------------
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)

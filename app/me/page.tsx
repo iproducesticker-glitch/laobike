@@ -3,7 +3,7 @@ import { redirect } from 'next/navigation';
 import { getPrefs } from '@/lib/prefs';
 import { displayName, getUser, isAdmin, providerOf } from '@/lib/auth';
 import { setLanguage } from '../actions/prefs';
-import { deleteMyListing } from './actions';
+import { deleteMyListing, markMySold } from './actions';
 import { ConfirmSubmit } from '@/components/ConfirmSubmit';
 import { Thumb } from '@/components/Photo';
 import { formatMoney } from '@/lib/money';
@@ -11,7 +11,7 @@ import { isSupabaseConfigured } from '@/lib/supabase/config';
 import { supabaseServer } from '@/lib/supabase/server';
 import type { Currency } from '@/lib/constants';
 
-type Mine = { id: string; brand: string; model: string; year: number; price: number; currency: Currency; photos: string[]; is_live: boolean; reveals: number };
+type Mine = { id: string; brand: string; model: string; year: number; price: number; currency: Currency; photos: string[]; is_live: boolean; reveals: number; sold_at: string | null };
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Account' };
@@ -26,7 +26,7 @@ export default async function Me() {
   let mine: Mine[] = [];
   if (isSupabaseConfigured()) {
     const db = await supabaseServer();
-    const { data } = await db.from('listings').select('id, brand, model, year, price, currency, photos, is_live, reveals')
+    const { data } = await db.from('listings').select('id, brand, model, year, price, currency, photos, is_live, reveals, sold_at')
       .eq('user_id', user.id).order('created_at', { ascending: false }).limit(50);
     mine = (data as Mine[]) ?? [];
   }
@@ -61,14 +61,22 @@ export default async function Me() {
               <span style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
                 <b className="mine-title">{m.brand} {m.model} {m.year}</b>
                 <span style={{ fontSize: 13, color: 'var(--muted)' }}>
-                  {formatMoney(m.price, m.currency)} · {m.is_live ? t.statusLive : t.statusHidden} · WhatsApp {m.reveals}
+                  {formatMoney(m.price, m.currency)} · {m.sold_at ? t.statusSold : m.is_live ? t.statusLive : t.statusHidden} · WhatsApp {m.reveals}
                 </span>
               </span>
             </Link>
-            <form action={deleteMyListing}>
-              <input type="hidden" name="id" value={m.id} />
-              <ConfirmSubmit label={t.markSold} confirm={t.confirmDelete} className="btn btn-ghost" style={{ minHeight: 38, padding: '0 12px', fontSize: 13, color: '#B42318' }} />
-            </form>
+            <div style={{ display: 'flex', gap: 6, flexShrink: 0 }}>
+              {!m.sold_at && (
+                <form action={markMySold}>
+                  <input type="hidden" name="id" value={m.id} />
+                  <ConfirmSubmit label={t.markSold} confirm={t.confirmSold} className="btn btn-primary" style={{ minHeight: 38, padding: '0 12px', fontSize: 13 }} />
+                </form>
+              )}
+              <form action={deleteMyListing}>
+                <input type="hidden" name="id" value={m.id} />
+                <ConfirmSubmit label={t.deleteListing} confirm={t.confirmDelete} className="btn btn-ghost" style={{ minHeight: 38, padding: '0 12px', fontSize: 13, color: '#B42318' }} />
+              </form>
+            </div>
           </div>
         ))}
       </section>

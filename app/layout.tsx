@@ -9,6 +9,7 @@ import { isSupabaseConfigured, configProblem } from '@/lib/supabase/config';
 import { setLanguage } from './actions/prefs';
 import { LogoMark, PlusIcon } from '@/components/Icons';
 import { BottomNav } from '@/components/BottomNav';
+import { FeedbackButton } from '@/components/FeedbackButton';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
 const lao = Noto_Sans_Lao({ subsets: ['lao'], variable: '--font-lao', display: 'swap' });
@@ -34,14 +35,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <div className="page">
           <header className="site-header">
             <div className="wrap">
-              {user ? (
-                <Link href="/me" className="greet"><small>{t.hello}</small><b>{name}</b></Link>
-              ) : (
-                <Link href="/" className="logo" aria-label="LaoBike">
-                  <LogoMark />
-                  <span className="logo-text">LaoBike</span>
-                </Link>
-              )}
+              <Link href="/" className="logo" aria-label="LaoBike.LA">
+                <LogoMark />
+                <span className="logo-col">
+                  <span className="logo-text">LaoBike<span>.LA</span></span>
+                  {user && <small className="greet">{t.hello} {name.split(" ")[0]}</small>}
+                </span>
+              </Link>
               <nav className="top-links" aria-label="Main">
                 <Link href="/">{t.navHome}</Link>
                 <Link href="/saved">{t.navSaved}</Link>
@@ -66,6 +66,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <div className="banner banner-warn" role="status"><div className="wrap">{t.notConfigured} <small style={{ opacity: 0.7 }}>({configProblem()})</small></div></div>
           )}
           <main className="wrap">{children}</main>
+          <FeedbackButton labels={{ open: t.fbOpen, title: t.fbTitle, sub: t.fbSub, placeholder: t.fbPh, contact: t.fbContact, send: t.fbSend, sending: t.fbSending, thanks: t.fbThanks, error: t.saveError, tooMany: t.fbTooMany, close: t.close }} />
           <BottomNav labels={{ home: t.navHome, sell: t.navSell, saved: t.navSaved, account: t.navAccount }} />
           <footer className="site-footer">
             <div className="wrap">

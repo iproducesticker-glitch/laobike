@@ -1,10 +1,12 @@
-export function LogoMark() {
+export function LogoMark({ size = 36 }: { size?: number }) {
   return (
-    <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
-      <rect width="36" height="36" rx="10" fill="#1D5BFF" />
-      <circle cx="11" cy="23" r="5" fill="none" stroke="#fff" strokeWidth="2.5" />
-      <circle cx="26" cy="23" r="5" fill="none" stroke="#fff" strokeWidth="2.5" />
-      <path d="M11 23l6-8h6l3 8M17 15l-2-4h-3" fill="none" stroke="#fff" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+    <svg width={size} height={size} viewBox="0 0 64 64" aria-hidden="true">
+      <rect width="64" height="64" rx="18" fill="#0A5CFF" />
+      <g fill="none" stroke="#fff" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round">
+        <circle cx="18" cy="43" r="9" />
+        <circle cx="46" cy="43" r="9" />
+        <path d="M18 43l11-15M20 17h7l5 11h12l4 15" />
+      </g>
     </svg>
   );
 }
