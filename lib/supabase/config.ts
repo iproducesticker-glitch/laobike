@@ -19,6 +19,15 @@ export function configProblem(): string {
     return 'NEXT_PUBLIC_SUPABASE_URL: must look like https://xxxx.supabase.co';
   if (!SUPABASE_ANON_KEY) return 'NEXT_PUBLIC_SUPABASE_ANON_KEY: missing';
   if (SUPABASE_ANON_KEY.length <= 20) return 'NEXT_PUBLIC_SUPABASE_ANON_KEY: too short';
+  if (!/^[A-Za-z0-9._-]+$/.test(SUPABASE_ANON_KEY))
+    return 'NEXT_PUBLIC_SUPABASE_ANON_KEY: not a key (paste the long code that starts with eyJ or sb_publishable_)';
+  if (typeof window === 'undefined') {
+    const secret = clean(process.env.SUPABASE_SERVICE_ROLE_KEY) || clean(process.env.SUPABASE_SECRET_KEY);
+    if (!secret) return 'SUPABASE_SERVICE_ROLE_KEY: missing';
+    if (secret.length <= 20 || !/^[A-Za-z0-9._-]+$/.test(secret))
+      return 'SUPABASE_SERVICE_ROLE_KEY: not a key (paste the long code that starts with eyJ or sb_secret_)';
+    if (secret === SUPABASE_ANON_KEY) return 'SUPABASE_SERVICE_ROLE_KEY: same as the anon key, use the service_role / secret key';
+  }
   return '';
 }
 
