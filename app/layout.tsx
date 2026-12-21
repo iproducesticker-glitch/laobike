@@ -1,3 +1,4 @@
+import { TapFeedback } from '@/components/TapFeedback';
 import type { Metadata, Viewport } from 'next';
 import Link from 'next/link';
 import { Inter, Noto_Sans_Lao } from 'next/font/google';
@@ -29,6 +30,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang={lang} className={`${inter.variable} ${lao.variable}`}>
       <body>
+        <TapFeedback />
         <div className="page">
           <header className="site-header">
             <div className="wrap">
