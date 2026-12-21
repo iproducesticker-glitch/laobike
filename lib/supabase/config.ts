@@ -9,8 +9,10 @@ export const SUPABASE_URL = clean(process.env.NEXT_PUBLIC_SUPABASE_URL)
   .replace(/\/(rest|auth|storage)\/v1\/?.*$/, '')
   .replace(/\/+$/, '')
   .replace(/^(?!https?:\/\/)(?=[\w-]+\.supabase\.(co|in)$)/, 'https://');
-export const SUPABASE_ANON_KEY =
-  clean(process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY) || clean(process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY);
+const looksLikeKey = (v: string) => v.length > 20 && /^[A-Za-z0-9._-]+$/.test(v);
+const anonCandidates = [clean(process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY), clean(process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY)];
+// Prefer whichever of the two names holds a real key, so a stale value under one name can't hide a good one.
+export const SUPABASE_ANON_KEY = anonCandidates.find(looksLikeKey) ?? anonCandidates.find(Boolean) ?? '';
 
 /** Which setting is wrong, without revealing any value. Empty string when all is fine. */
 export function configProblem(): string {
@@ -22,7 +24,7 @@ export function configProblem(): string {
   if (!/^[A-Za-z0-9._-]+$/.test(SUPABASE_ANON_KEY))
     return 'NEXT_PUBLIC_SUPABASE_ANON_KEY: not a key (paste the long code that starts with eyJ or sb_publishable_)';
   if (typeof window === 'undefined') {
-    const secret = clean(process.env.SUPABASE_SERVICE_ROLE_KEY) || clean(process.env.SUPABASE_SECRET_KEY);
+    const secret = serviceRoleKey();
     if (!secret) return 'SUPABASE_SERVICE_ROLE_KEY: missing';
     if (secret.length <= 20 || !/^[A-Za-z0-9._-]+$/.test(secret))
       return 'SUPABASE_SERVICE_ROLE_KEY: not a key (paste the long code that starts with eyJ or sb_secret_)';
@@ -34,4 +36,10 @@ export function configProblem(): string {
 /** False until the Supabase keys are set. The site then shows sample data and disables sign-in and posting. */
 export function isSupabaseConfigured(): boolean {
   return configProblem() === '';
+}
+
+/** The server-only key, from SUPABASE_SERVICE_ROLE_KEY or SUPABASE_SECRET_KEY, whichever holds a real key. */
+export function serviceRoleKey(): string {
+  const c = [clean(process.env.SUPABASE_SERVICE_ROLE_KEY), clean(process.env.SUPABASE_SECRET_KEY)];
+  return c.find(looksLikeKey) ?? c.find(Boolean) ?? '';
 }
