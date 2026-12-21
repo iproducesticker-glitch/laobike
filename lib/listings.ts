@@ -1,3 +1,4 @@
+import { cache } from 'react';
 import { CC_BANDS, CURRENCIES, PAPERS, type Currency, type Papers } from './constants.ts';
 import { buildSearchText, matchesTokens, searchTokens } from './search.ts';
 import { isSupabaseConfigured } from './supabase/config.ts';
@@ -145,13 +146,14 @@ export async function searchListings(f: Filters): Promise<SearchResult> {
   return { items: (data ?? []) as unknown as Listing[], total: count ?? 0, demo: false };
 }
 
-export async function getListing(id: string): Promise<Listing | null> {
+/** One listing. Cached per request, so the page title and the page body share one query. */
+export const getListing = cache(async (id: string): Promise<Listing | null> => {
   if (!isSupabaseConfigured()) return DEMO_LISTINGS.find((l) => l.id === id) ?? null;
   if (!/^[0-9a-f-]{36}$/i.test(id)) return null;
   const supabase = await supabaseServer();
   const { data } = await supabase.from('listings').select(PUBLIC_COLUMNS).eq('id', id).eq('is_live', true).maybeSingle();
   return (data as unknown as Listing) ?? null;
-}
+});
 
 /** Number of live listings, used for the "free until 1,000 bikes" counter. */
 export async function countLiveListings(): Promise<number> {
