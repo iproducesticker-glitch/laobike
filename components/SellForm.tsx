@@ -6,6 +6,7 @@ import { DISTRICTS } from '@/lib/districts';
 import type { T } from '@/lib/i18n';
 import { createListing, type NewListingInput } from '@/app/sell/actions';
 import { LockIcon, PhotoIcon } from './Icons';
+import { NumberField } from './NumberField';
 
 type Opt = { v: string; label: string };
 
@@ -34,10 +35,7 @@ export function SellForm({ userId, t, brands, types, provinces, years, lang }: {
   const [error, setError] = useState('');
   const [pending, start] = useTransition();
 
-  // Numbers are typed as digits but shown with thousands separators (70,000,000).
-  const setDigits = (k: 'price' | 'km') => (e: React.ChangeEvent<HTMLInputElement>) =>
-    setForm((f) => ({ ...f, [k]: e.target.value.replace(/\D/g, '').replace(/^0+(?=\d)/, '').slice(0, 13) }));
-  const grouped = (v: string) => (v ? Number(v).toLocaleString('en-US') : '');
+  const setDigits = (k: 'price' | 'km') => (digits: string) => setForm((f) => ({ ...f, [k]: digits }));
 
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
     setForm((f) => ({ ...f, [k]: e.target.value }));
@@ -108,7 +106,7 @@ export function SellForm({ userId, t, brands, types, provinces, years, lang }: {
           <label className="lb">{t.type}<select className="f" value={form.type} onChange={set('type')}>{types.map((o) => <option key={o.v} value={o.v}>{o.label}</option>)}</select></label>
           <label className="lb">{t.year}<select className="f" value={form.year} onChange={set('year')}>{years.map((y) => <option key={y}>{y}</option>)}</select></label>
           <label className="lb">{t.engineCc}<input className="f" type="number" inputMode="numeric" min={0} max={3000} value={form.cc} onChange={set('cc')} placeholder="125" /></label>
-          <label className="lb">{t.mileage}<input className="f" type="text" inputMode="numeric" autoComplete="off" value={grouped(form.km)} onChange={setDigits('km')} placeholder="15,000" /></label>
+          <label className="lb">{t.mileage}<NumberField className="f" value={form.km} onChange={setDigits('km')} maxDigits={7} placeholder="15,000" /></label>
           <label className="lb">{t.color}<input className="f" maxLength={40} value={form.color} onChange={set('color')} /></label>
           <label className="lb">{t.papers}
             <select className="f" value={form.papers} onChange={set('papers')}>
@@ -124,7 +122,10 @@ export function SellForm({ userId, t, brands, types, provinces, years, lang }: {
       <section className="panel section">
         <h2 className="h-sec">3. {t.priceLoc}</h2>
         <div className="form-grid">
-          <label className="lb">{t.price} *<input className="f" required type="text" inputMode="numeric" autoComplete="off" value={grouped(form.price)} onChange={setDigits('price')} placeholder="25,000,000" /></label>
+          <label className="lb">{t.price} *<NumberField className="f" required value={form.price} onChange={setDigits('price')} placeholder="25,000,000" />
+            {Number(form.price) >= 1_000_000 && (
+              <small className="hint">= {(Number(form.price) / 1_000_000).toLocaleString('en-US', { maximumFractionDigits: 2 })} {t.million} {form.cur}</small>
+            )}</label>
           <label className="lb">{t.currency}
             <select className="f" value={form.cur} onChange={set('cur')}>
               <option value="LAK">₭ LAK</option><option value="USD">$ USD</option><option value="THB">฿ THB</option>
