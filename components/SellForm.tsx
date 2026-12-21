@@ -63,6 +63,7 @@ export function SellForm({ userId, t, brands, types, provinces, years }: { userI
       const r = await createListing({ ...form, photos });
       if (r?.error === 'auth') window.location.href = '/signin?next=/sell';
       else if (r?.error === 'invalid') setError(t.formError);
+      else if (r?.error === 'limit') setError(t.tooManyPosts);
       else if (r?.error) setError(t.saveError);
     });
   }

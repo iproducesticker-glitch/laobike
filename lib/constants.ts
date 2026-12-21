@@ -5,6 +5,7 @@ export const CURRENCIES: Currency[] = ['LAK', 'USD', 'THB'];
 export const FREE_LISTING_LIMIT = 1000;
 
 export const MAX_PHOTOS = 10;
+export const MAX_POSTS_PER_DAY = 10;
 
 export const PROVINCES: [code: string, lo: string, en: string][] = [
   ['vtc', 'ນະຄອນຫຼວງວຽງຈັນ', 'Vientiane Capital'],

@@ -63,7 +63,22 @@ create table if not exists public.listing_contacts (
 );
 alter table public.listing_contacts enable row level security;
 
-create or replace function public.reveal_phone(p_listing uuid, p_count boolean default true)
+-- One row per viewer per listing per day: the reveal counter counts people, not clicks,
+-- and the same table limits how many different numbers one viewer can open in an hour.
+create table if not exists public.listing_reveals (
+  listing_id uuid not null references public.listings(id) on delete cascade,
+  viewer     text not null,
+  day        date not null default current_date,
+  created_at timestamptz not null default now(),
+  primary key (listing_id, viewer, day)
+);
+create index if not exists listing_reveals_viewer on public.listing_reveals (viewer, created_at);
+alter table public.listing_reveals enable row level security;
+
+-- Older version of the function (callable by anyone): remove it.
+drop function if exists public.reveal_phone(uuid, boolean);
+
+create or replace function public.reveal_phone(p_listing uuid, p_viewer text)
 returns text
 language plpgsql
 security definer
@@ -71,20 +86,32 @@ set search_path = public
 as $$
 declare
   v_phone text;
+  v_new int;
 begin
   select c.phone into v_phone
   from listing_contacts c join listings l on l.id = c.listing_id
   where c.listing_id = p_listing and l.is_live;
+  if v_phone is null then
+    return null;
+  end if;
 
-  if v_phone is not null and p_count then
+  if not exists (select 1 from listing_reveals where listing_id = p_listing and viewer = p_viewer and day = current_date)
+     and (select count(*) from listing_reveals where viewer = p_viewer and created_at > now() - interval '1 hour') >= 60 then
+    raise exception 'rate_limited' using errcode = 'P0001';
+  end if;
+
+  insert into listing_reveals (listing_id, viewer) values (p_listing, p_viewer) on conflict do nothing;
+  get diagnostics v_new = row_count;
+  if v_new > 0 then
     update listings set reveals = reveals + 1 where id = p_listing;
   end if;
   return v_phone;
 end;
 $$;
 
-revoke all on function public.reveal_phone(uuid, boolean) from public;
-grant execute on function public.reveal_phone(uuid, boolean) to anon, authenticated;
+-- Only the website's server (service role) may call it, so the count can't be pumped from outside.
+revoke all on function public.reveal_phone(uuid, text) from public, anon, authenticated;
+grant execute on function public.reveal_phone(uuid, text) to service_role;
 
 -- ---------------------------------------------------------------------------
 -- Log of admin email notices (shown on the admin page).
