@@ -15,7 +15,8 @@ export async function deleteMyListing(formData: FormData) {
   const marker = '/storage/v1/object/public/bike-photos/';
   const paths = ((data.photos as string[]) ?? [])
     .map((u) => (u.includes(marker) ? decodeURIComponent(u.split(marker)[1]) : ''))
-    .filter((p) => p.startsWith(`${user.id}/`));
+    .filter((p) => p.startsWith(`${user.id}/`))
+    .flatMap((p) => (p.endsWith('.jpg') ? [p, p.slice(0, -4) + '_t.jpg'] : [p]));
   if (paths.length) await db.storage.from('bike-photos').remove(paths);
   await db.from('listings').delete().eq('id', id).eq('user_id', user.id);
   revalidatePath('/me');

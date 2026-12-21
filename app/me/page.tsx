@@ -5,6 +5,7 @@ import { displayName, getUser, isAdmin, providerOf } from '@/lib/auth';
 import { setLanguage } from '../actions/prefs';
 import { deleteMyListing } from './actions';
 import { ConfirmSubmit } from '@/components/ConfirmSubmit';
+import { Thumb } from '@/components/Photo';
 import { formatMoney } from '@/lib/money';
 import { isSupabaseConfigured } from '@/lib/supabase/config';
 import { supabaseServer } from '@/lib/supabase/server';
@@ -56,7 +57,7 @@ export default async function Me() {
         {mine.map((m) => (
           <div key={m.id} className="mine-row">
             <Link href={`/bike/${m.id}`} className="mine-link">
-              {m.photos?.[0] ? <img src={m.photos[0]} alt="" className="mine-thumb" /> : <span className="mine-thumb" />}
+              {m.photos?.[0] ? <Thumb src={m.photos[0]} className="mine-thumb" /> : <span className="mine-thumb" />}
               <span style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
                 <b className="mine-title">{m.brand} {m.model} {m.year}</b>
                 <span style={{ fontSize: 13, color: 'var(--muted)' }}>

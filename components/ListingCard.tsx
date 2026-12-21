@@ -5,13 +5,14 @@ import { formatMoney } from '@/lib/money';
 import { type Lang, type T } from '@/lib/i18n';
 import { BikeIcon, PlusIcon, tintFor } from './Icons';
 import { SaveButton } from './SaveButton';
+import { Thumb } from './Photo';
 
 export function ListingCard({ l, t, lang }: { l: Listing; t: T; lang: Lang }) {
   const isNew = Date.now() - new Date(l.created_at).getTime() < 36 * 3600 * 1000;
   return (
     <article className="card">
       <div className="thumb" style={{ background: tintFor(l.id) }}>
-        {l.photos[0] ? <img src={l.photos[0]} alt="" loading="lazy" /> : <BikeIcon width="70%" strokeWidth={4} />}
+        {l.photos[0] ? <Thumb src={l.photos[0]} /> : <BikeIcon width="70%" strokeWidth={4} />}
         {isNew && <span className="tag tag-new" style={{ right: 8, top: 8 }}>{t.new}</span>}
       </div>
       <SaveButton id={l.id} labels={{ save: t.save, unsave: t.unsave }} />

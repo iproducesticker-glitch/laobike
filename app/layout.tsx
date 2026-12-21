@@ -11,7 +11,7 @@ import { LogoMark, PlusIcon } from '@/components/Icons';
 import { BottomNav } from '@/components/BottomNav';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
-const lao = Noto_Sans_Lao({ subsets: ['lao'], variable: '--font-lao', weight: ['400', '500', '600', '700'], display: 'swap' });
+const lao = Noto_Sans_Lao({ subsets: ['lao'], variable: '--font-lao', display: 'swap' });
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://laobike.vercel.app'),

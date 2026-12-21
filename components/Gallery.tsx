@@ -1,6 +1,7 @@
 'use client';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { BikeIcon } from './Icons';
+import { Thumb } from './Photo';
 
 /** Swipeable photo gallery: photos keep their proportions, tap opens full screen, tap again closes. */
 export function Gallery({ photos, tint, alt }: { photos: string[]; tint: string; alt: string }) {
@@ -72,7 +73,7 @@ export function Gallery({ photos, tint, alt }: { photos: string[]; tint: string;
         <div className="thumbs">
           {photos.map((p, n) => (
             <button key={p} type="button" aria-current={n === i} aria-label={`${n + 1} / ${photos.length}`} onClick={() => goTo(n)}>
-              <img src={p} alt="" loading="lazy" />
+              <Thumb src={p} />
             </button>
           ))}
         </div>

@@ -1,4 +1,5 @@
 'use client';
+import { Thumb } from './Photo';
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import type { Listing } from '@/lib/listings';
@@ -32,7 +33,7 @@ export function SavedList({ t, lang }: { t: T; lang: Lang }) {
       {shown.map((l) => (
         <article className="card" key={l.id}>
           <div className="thumb" style={{ background: tintFor(l.id) }}>
-            {l.photos[0] ? <img src={l.photos[0]} alt="" loading="lazy" /> : <BikeIcon width="70%" strokeWidth={4} />}
+            {l.photos[0] ? <Thumb src={l.photos[0]} /> : <BikeIcon width="70%" strokeWidth={4} />}
           </div>
           <SaveButton id={l.id} labels={{ save: t.save, unsave: t.unsave }} />
           <div className="card-body">

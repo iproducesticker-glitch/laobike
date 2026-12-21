@@ -1,14 +1,12 @@
 export type Lang = 'lo' | 'en';
 
 const lo = {
-  siteTagline: 'ຊື້-ຂາຍ ລົດຈັກມືສອງ ທົ່ວລາວ',
-  hello: 'ສະບາຍດີ,', welcome: 'ຍິນດີຕ້ອນຮັບ', navHome: 'ໜ້າຫຼັກ', navSell: 'ລົງຂາຍ', navSaved: 'ທີ່ບັນທຶກ', navAccount: 'ບັນຊີ',
+  hello: 'ສະບາຍດີ,', navHome: 'ໜ້າຫຼັກ', navSell: 'ລົງຂາຍ', navSaved: 'ທີ່ບັນທຶກ', navAccount: 'ບັນຊີ',
   promoKicker: 'ລົງປະກາດຟຣີ · ບໍ່ມີຄ່າທຳນຽມ', promoTitle: 'ຂາຍລົດຈັກຂອງທ່ານ ພາຍໃນ 2 ນາທີ', promoCta: 'ລົງປະກາດເລີຍ',
   categories: 'ປະເພດລົດ', latest: 'ລົດມາໃໝ່', results: 'ຜົນການຄົ້ນຫາ', save: 'ບັນທຶກ', unsave: 'ເອົາອອກຈາກທີ່ບັນທຶກ',
   savedTitle: 'ລົດທີ່ບັນທຶກໄວ້', savedEmpty: 'ຍັງບໍ່ມີລົດທີ່ບັນທຶກ. ກົດ ♡ ຢູ່ລົດທີ່ທ່ານສົນໃຈ.', savedNote: 'ບັນທຶກໄວ້ໃນເຄື່ອງນີ້ເທົ່ານັ້ນ',
   accountTitle: 'ບັນຊີຂອງຂ້ອຍ', signedInWith: 'ເຂົ້າລະບົບດ້ວຍ', language: 'ພາສາ', openFilters: 'ຕົວກອງ',
   admin: 'ແອັດມິນ', currency: 'ສະກຸນເງິນ', signin: 'ເຂົ້າສູ່ລະບົບ', signout: 'ອອກຈາກລະບົບ', postFree: 'ລົງປະກາດຟຣີ',
-  heroTitle: 'ຊື້-ຂາຍ ລົດຈັກມືສອງ ທົ່ວລາວ', heroSub: 'ຕິດຕໍ່ຜູ້ຂາຍໂດຍກົງທາງ WhatsApp. ລົງປະກາດງ່າຍ ພາຍໃນ 2 ນາທີ.',
   searchPh: 'ຄົ້ນຫາ ເຊັ່ນ honda pcx 160', searchBtn: 'ຄົ້ນຫາ', resultsFor: 'ຜົນການຄົ້ນຫາ', clearSearch: 'ລ້າງຄຳຄົ້ນ',
   province: 'ແຂວງ', allProvinces: 'ທຸກແຂວງ', allTypes: 'ທັງໝົດ', filters: 'ຕົວກອງ', reset: 'ລ້າງ', apply: 'ນຳໃຊ້ຕົວກອງ',
   priceCur: 'ສະກຸນເງິນຂອງລາຄາ', brand: 'ຍີ່ຫໍ້', all: 'ທັງໝົດ', any: 'ບໍ່ກຳນົດ', maxPrice: 'ລາຄາສູງສຸດ', yearFrom: 'ປີຜະລິດ ຕັ້ງແຕ່', engine: 'ຂະໜາດເຄື່ອງ', maxKm: 'ເລກໄມ ບໍ່ເກີນ',
@@ -30,7 +28,7 @@ const lo = {
   feeProgress: 'ຈຳນວນປະກາດ ກ່ອນເລີ່ມເກັບຄ່າບໍລິການ', allListings: 'ປະກາດທັງໝົດ', listing: 'ປະກາດ', seller: 'ຜູ້ຂາຍ', reveals: 'ເບິ່ງເບີ', status: 'ສະຖານະ',
   live: 'ອອນລາຍ', hidden: 'ເຊື່ອງ', hide: 'ເຊື່ອງ', show: 'ສະແດງ', emailLog: 'ອີເມວແຈ້ງເຕືອນ', emailLogSub: 'ສົ່ງຫາອີເມວແອັດມິນ ທຸກຄັ້ງທີ່ມີປະກາດໃໝ່',
   emailSent: 'ສົ່ງແລ້ວ', emailFailed: 'ສົ່ງບໍ່ໄດ້', emailSkipped: 'ຍັງບໍ່ໄດ້ຕັ້ງຄ່າ',
-  footer: 'ຕະຫຼາດລົດຈັກມືສອງ ຂອງຄົນລາວ', priceNote: 'ລາຄາສະແດງຕາມສະກຸນເງິນທີ່ຜູ້ຂາຍເລືອກ', tooManyReveals: 'ທ່ານເປີດເບີໂທຫຼາຍເກີນໄປ. ກະລຸນາລອງໃໝ່ໃນ 1 ຊົ່ວໂມງ.', tooManyPosts: 'ທ່ານລົງປະກາດຫຼາຍເກີນໄປໃນ 24 ຊົ່ວໂມງ. ກະລຸນາລອງໃໝ່ພາຍຫຼັງ.', myListings: 'ປະກາດຂອງຂ້ອຍ', noMyListings: 'ທ່ານຍັງບໍ່ມີປະກາດ', markSold: 'ຂາຍແລ້ວ (ລຶບ)', confirmDelete: 'ລຶບປະກາດນີ້ແທ້ບໍ່? ຮູບຈະຖືກລຶບນຳ.', statusLive: 'ເປີດຢູ່', statusHidden: 'ຖືກເຊື່ອງ', errorTitle: 'ມີບາງຢ່າງຜິດພາດ', tryAgain: 'ລອງໃໝ່',
+  footer: 'ຕະຫຼາດລົດຈັກມືສອງ ຂອງຄົນລາວ', priceNote: 'ລາຄາສະແດງຕາມສະກຸນເງິນທີ່ຜູ້ຂາຍເລືອກ', tooManyReveals: 'ທ່ານເປີດເບີໂທຫຼາຍເກີນໄປ. ກະລຸນາລອງໃໝ່ໃນ 1 ຊົ່ວໂມງ.', tooManyPosts: 'ທ່ານລົງປະກາດຫຼາຍເກີນໄປໃນ 24 ຊົ່ວໂມງ. ກະລຸນາລອງໃໝ່ພາຍຫຼັງ.', myListings: 'ປະກາດຂອງຂ້ອຍ', noMyListings: 'ທ່ານຍັງບໍ່ມີປະກາດ', markSold: 'ຂາຍແລ້ວ (ລຶບ)', confirmDelete: 'ລຶບປະກາດນີ້ແທ້ບໍ່? ຮູບຈະຖືກລຶບນຳ.', statusLive: 'ເປີດຢູ່', statusHidden: 'ຖືກເຊື່ອງ',
   bikes: 'ຄັນ', posted: 'ລົງປະກາດ', agoH: 'ຊົ່ວໂມງກ່ອນ', agoD: 'ມື້ກ່ອນ', agoM: 'ນາທີກ່ອນ', justNow: 'ດຽວນີ້', km: 'ກມ', photosN: 'ຮູບ',
   viaGoogle: 'ຢືນຢັນຜ່ານ Google', viaFacebook: 'ຢືນຢັນຜ່ານ Facebook', revealed: 'ມີຄົນກົດເບິ່ງເບີແລ້ວ', times: 'ຄັ້ງ',
   statListings: 'ປະກາດທັງໝົດ', statReveals: 'ກົດເບິ່ງເບີ ລວມ', statNew: 'ປະກາດໃໝ່ 24 ຊົ່ວໂມງ', statUsers: 'ຜູ້ຂາຍ',
@@ -43,14 +41,12 @@ const lo = {
 type Dict = typeof lo;
 
 const en: Dict = {
-  siteTagline: 'Used motorbikes for sale across Laos',
-  hello: 'Hello,', welcome: 'Welcome', navHome: 'Home', navSell: 'Sell', navSaved: 'Saved', navAccount: 'Account',
+  hello: 'Hello,', navHome: 'Home', navSell: 'Sell', navSaved: 'Saved', navAccount: 'Account',
   promoKicker: 'Free listings · no fees', promoTitle: 'Sell your motorbike in 2 minutes', promoCta: 'Post now',
   categories: 'Categories', latest: 'Just listed', results: 'Search results', save: 'Save', unsave: 'Remove from saved',
   savedTitle: 'Saved bikes', savedEmpty: 'No saved bikes yet. Tap ♡ on a bike you like.', savedNote: 'Saved on this device only',
   accountTitle: 'My account', signedInWith: 'Signed in with', language: 'Language', openFilters: 'Filters',
   admin: 'Admin', currency: 'Currency', signin: 'Sign in', signout: 'Sign out', postFree: 'Post free',
-  heroTitle: 'Buy & sell used motorbikes across Laos', heroSub: 'Contact sellers directly on WhatsApp. Post a bike in 2 minutes.',
   searchPh: 'Search e.g. honda pcx 160', searchBtn: 'Search', resultsFor: 'Results for', clearSearch: 'Clear search',
   province: 'Province', allProvinces: 'All provinces', allTypes: 'All', filters: 'Filters', reset: 'Clear', apply: 'Apply filters',
   priceCur: 'Price currency', brand: 'Brand', all: 'All', any: 'Any', maxPrice: 'Max price', yearFrom: 'Year from', engine: 'Engine size', maxKm: 'Mileage up to',
@@ -72,7 +68,7 @@ const en: Dict = {
   feeProgress: 'Listings before fees start', allListings: 'All listings', listing: 'Listing', seller: 'Seller', reveals: 'Reveals', status: 'Status',
   live: 'Live', hidden: 'Hidden', hide: 'Hide', show: 'Show', emailLog: 'Email notices', emailLogSub: 'Sent to the admin email for every new listing',
   emailSent: 'sent', emailFailed: 'failed', emailSkipped: 'not configured',
-  footer: 'The used-motorbike market for Laos', priceNote: 'Prices are shown in the currency the seller chose', tooManyReveals: 'Too many numbers revealed. Please try again in an hour.', tooManyPosts: 'You have posted too many listings in 24 hours. Please try later.', myListings: 'My listings', noMyListings: 'You have no listings yet', markSold: 'Sold (delete)', confirmDelete: 'Delete this listing? Its photos will be removed too.', statusLive: 'Live', statusHidden: 'Hidden', errorTitle: 'Something went wrong', tryAgain: 'Try again',
+  footer: 'The used-motorbike market for Laos', priceNote: 'Prices are shown in the currency the seller chose', tooManyReveals: 'Too many numbers revealed. Please try again in an hour.', tooManyPosts: 'You have posted too many listings in 24 hours. Please try later.', myListings: 'My listings', noMyListings: 'You have no listings yet', markSold: 'Sold (delete)', confirmDelete: 'Delete this listing? Its photos will be removed too.', statusLive: 'Live', statusHidden: 'Hidden',
   bikes: 'bikes', posted: 'Posted', agoH: 'h ago', agoD: 'd ago', agoM: 'min ago', justNow: 'just now', km: 'km', photosN: 'photos',
   viaGoogle: 'Verified via Google', viaFacebook: 'Verified via Facebook', revealed: 'Number revealed', times: 'times',
   statListings: 'Total listings', statReveals: 'Total number reveals', statNew: 'New in 24 hours', statUsers: 'Sellers',
