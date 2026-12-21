@@ -2,9 +2,14 @@ export type Lang = 'lo' | 'en';
 
 const lo = {
   siteTagline: 'ຊື້-ຂາຍ ລົດຈັກມືສອງ ທົ່ວລາວ',
+  hello: 'ສະບາຍດີ,', welcome: 'ຍິນດີຕ້ອນຮັບ', navHome: 'ໜ້າຫຼັກ', navSell: 'ລົງຂາຍ', navSaved: 'ທີ່ບັນທຶກ', navAccount: 'ບັນຊີ',
+  promoKicker: 'ລົງປະກາດຟຣີ · ບໍ່ມີຄ່າທຳນຽມ', promoTitle: 'ຂາຍລົດຈັກຂອງທ່ານ ພາຍໃນ 2 ນາທີ', promoCta: 'ລົງປະກາດເລີຍ',
+  categories: 'ປະເພດລົດ', latest: 'ລົດມາໃໝ່', results: 'ຜົນການຄົ້ນຫາ', save: 'ບັນທຶກ', unsave: 'ເອົາອອກຈາກທີ່ບັນທຶກ',
+  savedTitle: 'ລົດທີ່ບັນທຶກໄວ້', savedEmpty: 'ຍັງບໍ່ມີລົດທີ່ບັນທຶກ. ກົດ ♡ ຢູ່ລົດທີ່ທ່ານສົນໃຈ.', savedNote: 'ບັນທຶກໄວ້ໃນເຄື່ອງນີ້ເທົ່ານັ້ນ',
+  accountTitle: 'ບັນຊີຂອງຂ້ອຍ', signedInWith: 'ເຂົ້າລະບົບດ້ວຍ', language: 'ພາສາ', openFilters: 'ຕົວກອງ',
   admin: 'ແອັດມິນ', currency: 'ສະກຸນເງິນ', signin: 'ເຂົ້າສູ່ລະບົບ', signout: 'ອອກຈາກລະບົບ', postFree: 'ລົງປະກາດຟຣີ',
   heroTitle: 'ຊື້-ຂາຍ ລົດຈັກມືສອງ ທົ່ວລາວ', heroSub: 'ຕິດຕໍ່ຜູ້ຂາຍໂດຍກົງທາງ WhatsApp. ລົງປະກາດງ່າຍ ພາຍໃນ 2 ນາທີ.',
-  searchPh: 'ຄົ້ນຫາ ເຊັ່ນ honda, pcx, 160 ຫຼື honda pcx 160', searchBtn: 'ຄົ້ນຫາ', resultsFor: 'ຜົນການຄົ້ນຫາ', clearSearch: 'ລ້າງຄຳຄົ້ນ',
+  searchPh: 'ຄົ້ນຫາ ເຊັ່ນ honda pcx 160', searchBtn: 'ຄົ້ນຫາ', resultsFor: 'ຜົນການຄົ້ນຫາ', clearSearch: 'ລ້າງຄຳຄົ້ນ',
   province: 'ແຂວງ', allProvinces: 'ທຸກແຂວງ', allTypes: 'ທັງໝົດ', filters: 'ຕົວກອງ', reset: 'ລ້າງ', apply: 'ນຳໃຊ້ຕົວກອງ',
   priceCur: 'ສະກຸນເງິນຂອງລາຄາ', brand: 'ຍີ່ຫໍ້', all: 'ທັງໝົດ', any: 'ບໍ່ກຳນົດ', maxPrice: 'ລາຄາສູງສຸດ', yearFrom: 'ປີຜະລິດ ຕັ້ງແຕ່', engine: 'ຂະໜາດເຄື່ອງ', maxKm: 'ເລກໄມ ບໍ່ເກີນ',
   papers: 'ເອກະສານລົດ', papersFull: 'ເອກະສານຄົບ', papersUse: 'ໃບນຳໃຊ້', papersRaw: 'ລົດດິບ (ບໍ່ມີເອກະສານ)',
@@ -39,9 +44,14 @@ type Dict = typeof lo;
 
 const en: Dict = {
   siteTagline: 'Used motorbikes for sale across Laos',
+  hello: 'Hello,', welcome: 'Welcome', navHome: 'Home', navSell: 'Sell', navSaved: 'Saved', navAccount: 'Account',
+  promoKicker: 'Free listings · no fees', promoTitle: 'Sell your motorbike in 2 minutes', promoCta: 'Post now',
+  categories: 'Categories', latest: 'Just listed', results: 'Search results', save: 'Save', unsave: 'Remove from saved',
+  savedTitle: 'Saved bikes', savedEmpty: 'No saved bikes yet. Tap ♡ on a bike you like.', savedNote: 'Saved on this device only',
+  accountTitle: 'My account', signedInWith: 'Signed in with', language: 'Language', openFilters: 'Filters',
   admin: 'Admin', currency: 'Currency', signin: 'Sign in', signout: 'Sign out', postFree: 'Post free',
   heroTitle: 'Buy & sell used motorbikes across Laos', heroSub: 'Contact sellers directly on WhatsApp. Post a bike in 2 minutes.',
-  searchPh: 'Search e.g. honda, pcx, 160 or honda pcx 160', searchBtn: 'Search', resultsFor: 'Results for', clearSearch: 'Clear search',
+  searchPh: 'Search e.g. honda pcx 160', searchBtn: 'Search', resultsFor: 'Results for', clearSearch: 'Clear search',
   province: 'Province', allProvinces: 'All provinces', allTypes: 'All', filters: 'Filters', reset: 'Clear', apply: 'Apply filters',
   priceCur: 'Price currency', brand: 'Brand', all: 'All', any: 'Any', maxPrice: 'Max price', yearFrom: 'Year from', engine: 'Engine size', maxKm: 'Mileage up to',
   papers: 'Papers', papersFull: 'Complete papers', papersUse: 'Usage certificate only', papersRaw: 'No papers (raw)',
