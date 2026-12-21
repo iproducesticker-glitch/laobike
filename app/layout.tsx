@@ -4,7 +4,7 @@ import { Inter, Noto_Sans_Lao } from 'next/font/google';
 import './globals.css';
 import { getPrefs } from '@/lib/prefs';
 import { displayName, getUser, isAdmin } from '@/lib/auth';
-import { isSupabaseConfigured } from '@/lib/supabase/config';
+import { isSupabaseConfigured, configProblem } from '@/lib/supabase/config';
 import { setLanguage } from './actions/prefs';
 import { LogoMark, PlusIcon } from '@/components/Icons';
 import { BottomNav } from '@/components/BottomNav';
@@ -61,7 +61,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             </div>
           </header>
           {!isSupabaseConfigured() && (
-            <div className="banner banner-warn" role="status"><div className="wrap">{t.notConfigured}</div></div>
+            <div className="banner banner-warn" role="status"><div className="wrap">{t.notConfigured} <small style={{ opacity: 0.7 }}>({configProblem()})</small></div></div>
           )}
           <main className="wrap">{children}</main>
           <BottomNav labels={{ home: t.navHome, sell: t.navSell, saved: t.navSaved, account: t.navAccount }} />
