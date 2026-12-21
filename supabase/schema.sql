@@ -127,6 +127,22 @@ create table if not exists public.email_log (
 alter table public.email_log enable row level security;
 
 -- ---------------------------------------------------------------------------
+-- Feedback from visitors (the comment button). Only the server (service role) reads or writes it.
+-- ---------------------------------------------------------------------------
+create table if not exists public.feedback (
+  id         bigserial primary key,
+  message    text not null check (char_length(message) between 1 and 2000),
+  contact    text,
+  page       text,
+  user_id    uuid references auth.users(id) on delete set null,
+  user_email text,
+  ip_hash    text,
+  created_at timestamptz not null default now()
+);
+create index if not exists feedback_created_idx on public.feedback (created_at desc);
+alter table public.feedback enable row level security;
+
+-- ---------------------------------------------------------------------------
 -- Photo storage: public bucket, each user uploads only into a folder named after their user id.
 -- ---------------------------------------------------------------------------
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)

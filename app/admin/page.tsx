@@ -9,11 +9,13 @@ import { formatMoney } from '@/lib/money';
 import { timeAgo } from '@/lib/i18n';
 import { MailIcon } from '@/components/Icons';
 import { setListingLive } from './actions';
+import { deleteFeedback } from '@/app/actions/feedback';
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Admin', robots: { index: false } };
 
 interface Row { id: string; brand: string; model: string; year: number; seller_name: string; province: string; price: number; currency: Currency; reveals: number; is_live: boolean; created_at: string; user_id: string }
+interface Feedback { id: number; message: string; contact: string | null; page: string | null; user_email: string | null; created_at: string }
 interface Mail { id: number; subject: string; status: string; created_at: string }
 
 export default async function Admin() {
@@ -25,12 +27,14 @@ export default async function Admin() {
 
   const db = supabaseAdmin();
   const since = new Date(Date.now() - 86400000).toISOString();
-  const [rowsRes, liveRes, newRes, mailRes] = await Promise.all([
+  const [rowsRes, liveRes, newRes, mailRes, fbRes] = await Promise.all([
     db.from('listings').select('id,brand,model,year,seller_name,province,price,currency,reveals,is_live,created_at,user_id').order('created_at', { ascending: false }).limit(200),
     db.from('listings').select('id', { count: 'exact', head: true }).eq('is_live', true),
     db.from('listings').select('id', { count: 'exact', head: true }).gte('created_at', since),
     db.from('email_log').select('id,subject,status,created_at').order('created_at', { ascending: false }).limit(10),
+    db.from('feedback').select('id,message,contact,page,user_email,created_at').order('created_at', { ascending: false }).limit(50),
   ]);
+  const feedback = (fbRes.data ?? []) as Feedback[];
   const rows = (rowsRes.data ?? []) as Row[];
   const mails = (mailRes.data ?? []) as Mail[];
   const live = liveRes.count ?? 0;
@@ -62,6 +66,27 @@ export default async function Admin() {
           <strong>{t.feeProgress}</strong><span style={{ color: 'var(--muted)' }}>{live.toLocaleString('en-US')} / {FREE_LISTING_LIMIT.toLocaleString('en-US')}</span>
         </div>
         <div style={{ height: 12, background: '#E9EDF0', borderRadius: 6, overflow: 'hidden' }}><div style={{ height: '100%', width: pct + '%', background: 'var(--brand)' }} /></div>
+      </section>
+      <section className="panel" style={{ padding: '18px 20px', display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <h2 style={{ margin: 0, fontSize: 17 }}>💬 {t.fbBox} <span style={{ color: 'var(--muted)', fontWeight: 500, fontSize: 14 }}>{feedback.length}</span></h2>
+        {fbRes.error ? (
+          <p className="alert" style={{ margin: 0 }}>Run the latest <code>supabase/schema.sql</code> in the Supabase SQL Editor to turn on the feedback box.</p>
+        ) : feedback.length === 0 ? (
+          <p style={{ margin: 0, fontSize: 14, color: 'var(--muted)' }}>{t.fbEmpty}</p>
+        ) : feedback.map((f) => (
+          <div key={f.id} className="fb-item">
+            <p style={{ margin: 0, fontSize: 15, whiteSpace: 'pre-line', overflowWrap: 'anywhere' }}>{f.message}</p>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+              <span style={{ fontSize: 12, color: 'var(--muted)', overflowWrap: 'anywhere' }}>
+                {timeAgo(t, lang, f.created_at)}{f.contact ? ` · ${f.contact}` : ''}{f.user_email ? ` · ${f.user_email}` : ''}{f.page ? ` · ${f.page}` : ''}
+              </span>
+              <form action={deleteFeedback}>
+                <input type="hidden" name="id" value={f.id} />
+                <button type="submit" className="small-btn">{t.fbDelete}</button>
+              </form>
+            </div>
+          </div>
+        ))}
       </section>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 18, alignItems: 'flex-start' }}>
         <section className="panel" style={{ flex: '999 1 600px', minWidth: 0, padding: '18px 0 6px' }}>
