@@ -9,15 +9,15 @@ import { LockIcon, PhotoIcon } from './Icons';
 type Opt = { v: string; label: string };
 
 /** Shrinks a photo to at most 1600 px wide/high as JPEG, so uploads are quick on mobile data. */
-async function shrink(file: File): Promise<Blob> {
+async function shrink(file: File | Blob, max = 1600, quality = 0.82): Promise<Blob> {
   try {
     const bmp = await createImageBitmap(file);
-    const scale = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+    const scale = Math.min(1, max / Math.max(bmp.width, bmp.height));
     const canvas = document.createElement('canvas');
     canvas.width = Math.round(bmp.width * scale);
     canvas.height = Math.round(bmp.height * scale);
     canvas.getContext('2d')!.drawImage(bmp, 0, 0, canvas.width, canvas.height);
-    return await new Promise((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej()), 'image/jpeg', 0.82));
+    return await new Promise((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej()), 'image/jpeg', quality));
   } catch {
     return file;
   }
@@ -45,9 +45,13 @@ export function SellForm({ userId, t, brands, types, provinces, years }: { userI
     for (const file of Array.from(files).slice(0, MAX_PHOTOS - photos.length)) {
       if (!file.type.startsWith('image/')) continue;
       const blob = await shrink(file);
-      const path = `${userId}/${crypto.randomUUID()}.jpg`;
-      const { error: upErr } = await supabase.storage.from('bike-photos').upload(path, blob, { contentType: blob.type || 'image/jpeg', cacheControl: '31536000' });
+      const id = `${userId}/${crypto.randomUUID()}`;
+      const path = `${id}.jpg`;
+      const opts = { contentType: 'image/jpeg', cacheControl: '31536000' };
+      const { error: upErr } = await supabase.storage.from('bike-photos').upload(path, blob, opts);
       if (upErr) { setError(t.photoError); continue; }
+      // Small copy for lists, so the home page loads quickly on mobile data. Optional: cards fall back to the full photo.
+      await supabase.storage.from('bike-photos').upload(`${id}_t.jpg`, await shrink(blob, 480, 0.75), opts);
       added.push(supabase.storage.from('bike-photos').getPublicUrl(path).data.publicUrl);
     }
     setPhotos((p) => [...p, ...added].slice(0, MAX_PHOTOS));
