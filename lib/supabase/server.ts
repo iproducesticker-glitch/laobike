@@ -22,7 +22,7 @@ export async function supabaseServer() {
 
 /** Full-access client. Server only: never import this from a client component. */
 export function supabaseAdmin() {
-  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const key = (process.env.SUPABASE_SERVICE_ROLE_KEY ?? '').trim().replace(/^["']|["']$/g, '') || process.env.SUPABASE_SECRET_KEY?.trim();
   if (!key) throw new Error('SUPABASE_SERVICE_ROLE_KEY is not set');
   return createClient(SUPABASE_URL, key, { auth: { persistSession: false, autoRefreshToken: false } });
 }
