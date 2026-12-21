@@ -1,4 +1,5 @@
 import { PROVINCES, BIKE_TYPES } from './constants.ts';
+import { districtName } from './districts.ts';
 
 /** Lower-case and keep only latin letters, digits and Lao script; everything else becomes a space. */
 export function normalize(text: string): string {
@@ -21,6 +22,7 @@ export interface SearchableBike {
   cc: number;
   type: string;
   province: string;
+  district?: string | null;
   color?: string | null;
 }
 
@@ -42,6 +44,7 @@ export function buildSearchText(b: SearchableBike): string {
     b.color ?? '',
     type ? `${type[1]} ${type[2]}` : '',
     prov ? `${prov[1]} ${prov[2]}` : '',
+    b.district ? `${b.district} ${districtName(b.province, b.district, 'en')}` : '',
   ];
   return ' ' + normalize(parts.join(' ')) + ' ';
 }

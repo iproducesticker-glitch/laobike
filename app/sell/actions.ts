@@ -8,6 +8,7 @@ import { buildSearchText } from '@/lib/search';
 import { SUPABASE_URL } from '@/lib/supabase/config';
 import { supabaseAdmin } from '@/lib/supabase/server';
 import { escapeHtml, sendAdminEmail } from '@/lib/email';
+import { isDistrictOf } from '@/lib/districts';
 
 export interface NewListingInput {
   brand: string; model: string; type: string; year: string; cc: string; km: string; color: string;
@@ -39,6 +40,7 @@ export async function createListing(input: NewListingInput): Promise<{ error: 'a
   if (!model || !price || !province || !phone || year < 1970) return { error: 'invalid' };
 
   const color = clip(input.color, 40) || null;
+  const district = isDistrictOf(province, input.district) ? input.district : null;
   const row = {
     user_id: user.id,
     seller_name: displayName(user),
@@ -46,9 +48,9 @@ export async function createListing(input: NewListingInput): Promise<{ error: 'a
     brand, model, type, year, cc, km, color, papers,
     description: clip(input.desc, 3000) || null,
     price, currency,
-    province, district: clip(input.district, 60) || null,
+    province, district,
     photos,
-    search_text: buildSearchText({ brand, model, year, cc, type, province, color }),
+    search_text: buildSearchText({ brand, model, year, cc, type, province, district, color }),
     phone_last2: phone.slice(-2),
   };
 

@@ -30,6 +30,7 @@ export default async function Sell() {
         types={BIKE_TYPES.map((x) => ({ v: x[0], label: x[L] }))}
         provinces={PROVINCES.map((x) => ({ v: x[0], label: x[L] }))}
         years={yearOptions()}
+        lang={lang}
       />
     </div>
   );

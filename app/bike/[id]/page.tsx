@@ -7,6 +7,7 @@ import { formatMoney } from '@/lib/money';
 import { papersLabel, timeAgo } from '@/lib/i18n';
 import { maskedPhone } from '@/lib/phone';
 import { Gallery } from '@/components/Gallery';
+import { districtName } from '@/lib/districts';
 import { RevealPhone } from '@/components/RevealPhone';
 import { SaveButton } from '@/components/SaveButton';
 import { CheckIcon, tintFor } from '@/components/Icons';
@@ -50,7 +51,7 @@ export default async function BikePage({ params, searchParams }: Props) {
     [t.engineCc, `${l.cc} cc`],
     [t.mileage, `${l.km.toLocaleString('en-US')} ${t.km}`],
     [t.papersK, papersLabel(t, l.papers)],
-    [t.province, provinceName(l.province, lang) + (l.district ? ` · ${l.district}` : '')],
+    [t.province, provinceName(l.province, lang) + (l.district ? ` · ${districtName(l.province, l.district, lang)}` : '')],
   ];
   if (l.color) specs.push([t.colorK, l.color]);
 

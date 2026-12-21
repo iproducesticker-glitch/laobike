@@ -2,6 +2,7 @@
 import { useState, useTransition } from 'react';
 import { supabaseBrowser } from '@/lib/supabase/browser';
 import { MAX_PHOTOS } from '@/lib/constants';
+import { DISTRICTS } from '@/lib/districts';
 import type { T } from '@/lib/i18n';
 import { createListing, type NewListingInput } from '@/app/sell/actions';
 import { LockIcon, PhotoIcon } from './Icons';
@@ -23,7 +24,7 @@ async function shrink(file: File | Blob, max = 1600, quality = 0.82): Promise<Bl
   }
 }
 
-export function SellForm({ userId, t, brands, types, provinces, years }: { userId: string; t: T; brands: string[]; types: Opt[]; provinces: Opt[]; years: string[] }) {
+export function SellForm({ userId, t, brands, types, provinces, years, lang }: { userId: string; t: T; brands: string[]; types: Opt[]; provinces: Opt[]; years: string[]; lang: 'lo' | 'en' }) {
   const [form, setForm] = useState<Omit<NewListingInput, 'photos'>>({
     brand: 'Honda', model: '', type: 'scooter', year: years[3] ?? years[0], cc: '', km: '', color: '', papers: 'full',
     desc: '', price: '', cur: 'LAK', prov: 'vtc', district: '', phone: '',
@@ -129,8 +130,11 @@ export function SellForm({ userId, t, brands, types, provinces, years }: { userI
               <option value="LAK">₭ LAK</option><option value="USD">$ USD</option><option value="THB">฿ THB</option>
             </select>
           </label>
-          <label className="lb">{t.province} *<select className="f" value={form.prov} onChange={set('prov')}>{provinces.map((o) => <option key={o.v} value={o.v}>{o.label}</option>)}</select></label>
-          <label className="lb">{t.district}<input className="f" maxLength={60} value={form.district} onChange={set('district')} /></label>
+          <label className="lb">{t.province} *<select className="f" value={form.prov} onChange={(e) => setForm((f) => ({ ...f, prov: e.target.value, district: '' }))}>{provinces.map((o) => <option key={o.v} value={o.v}>{o.label}</option>)}</select></label>
+          <label className="lb">{t.district}<select className="f" value={form.district} onChange={set('district')}>
+            <option value="">{t.chooseDistrict}</option>
+            {(DISTRICTS[form.prov] ?? []).map(([lo, en]) => <option key={lo} value={lo}>{lang === 'lo' ? lo : en}</option>)}
+          </select></label>
         </div>
       </section>
 
