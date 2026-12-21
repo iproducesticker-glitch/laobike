@@ -1,4 +1,4 @@
--- LaoBike.com database. Run once in Supabase → SQL Editor → New query → Run.
+-- LaoBike database. Run once in Supabase → SQL Editor → New query → Run.
 -- Safe to run again: it only creates what is missing.
 
 create extension if not exists pgcrypto;

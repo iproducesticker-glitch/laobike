@@ -1,6 +1,6 @@
 import type { MetadataRoute } from 'next';
 
-const site = process.env.NEXT_PUBLIC_SITE_URL || 'https://laobike.com';
+const site = process.env.NEXT_PUBLIC_SITE_URL || 'https://laobike.vercel.app';
 
 export default function robots(): MetadataRoute.Robots {
   return {
