@@ -1,7 +1,7 @@
 'use server';
 import { redirect } from 'next/navigation';
 import { displayName, getUser, providerOf } from '@/lib/auth';
-import { BIKE_TYPES, BRANDS, CURRENCIES, MAX_PHOTOS, PAPERS, PROVINCES, provinceName, type Currency, type Papers } from '@/lib/constants';
+import { BIKE_TYPES, BRANDS, CURRENCIES, MAX_PHOTOS, MAX_POSTS_PER_DAY, PAPERS, PROVINCES, provinceName, type Currency, type Papers } from '@/lib/constants';
 import { formatMoney } from '@/lib/money';
 import { normalizeLaoPhone } from '@/lib/phone';
 import { buildSearchText } from '@/lib/search';
@@ -18,7 +18,7 @@ export interface NewListingInput {
 const int = (v: string, max: number) => Math.min(max, Math.max(0, Math.round(Number(String(v).replace(/[^\d.]/g, '')) || 0)));
 const clip = (v: unknown, n: number) => String(v ?? '').trim().slice(0, n);
 
-export async function createListing(input: NewListingInput): Promise<{ error: 'auth' | 'invalid' | 'save' } | void> {
+export async function createListing(input: NewListingInput): Promise<{ error: 'auth' | 'invalid' | 'save' | 'limit' } | void> {
   const user = await getUser();
   if (!user) return { error: 'auth' };
 
@@ -53,6 +53,12 @@ export async function createListing(input: NewListingInput): Promise<{ error: 'a
   };
 
   const db = supabaseAdmin();
+  // Anti-spam: at most MAX_POSTS_PER_DAY listings per account in 24 hours.
+  const since = new Date(Date.now() - 24 * 3600 * 1000).toISOString();
+  const { count: recent } = await db.from('listings').select('id', { count: 'exact', head: true })
+    .eq('user_id', user.id).gte('created_at', since);
+  if ((recent ?? 0) >= MAX_POSTS_PER_DAY) return { error: 'limit' };
+
   const { data, error } = await db.from('listings').insert(row).select('id').single();
   if (error || !data) {
     console.error('createListing', error);

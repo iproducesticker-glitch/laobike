@@ -3,6 +3,14 @@ import { redirect } from 'next/navigation';
 import { getPrefs } from '@/lib/prefs';
 import { displayName, getUser, isAdmin, providerOf } from '@/lib/auth';
 import { setLanguage } from '../actions/prefs';
+import { deleteMyListing } from './actions';
+import { ConfirmSubmit } from '@/components/ConfirmSubmit';
+import { formatMoney } from '@/lib/money';
+import { isSupabaseConfigured } from '@/lib/supabase/config';
+import { supabaseServer } from '@/lib/supabase/server';
+import type { Currency } from '@/lib/constants';
+
+type Mine = { id: string; brand: string; model: string; year: number; price: number; currency: Currency; photos: string[]; is_live: boolean; reveals: number };
 
 export const dynamic = 'force-dynamic';
 export const metadata = { title: 'Account' };
@@ -14,6 +22,13 @@ export default async function Me() {
   const name = displayName(user);
   const avatar = user.user_metadata?.avatar_url as string | undefined;
   const provider = providerOf(user) === 'facebook' ? 'Facebook' : 'Google';
+  let mine: Mine[] = [];
+  if (isSupabaseConfigured()) {
+    const db = await supabaseServer();
+    const { data } = await db.from('listings').select('id, brand, model, year, price, currency, photos, is_live, reveals')
+      .eq('user_id', user.id).order('created_at', { ascending: false }).limit(50);
+    mine = (data as Mine[]) ?? [];
+  }
 
   return (
     <div style={{ maxWidth: 520, margin: '8px auto', display: 'flex', flexDirection: 'column', gap: 14 }}>
@@ -34,6 +49,27 @@ export default async function Me() {
           <button type="submit" name="lang" value="lo" aria-pressed={lang === 'lo'}>ລາວ</button>
           <button type="submit" name="lang" value="en" aria-pressed={lang === 'en'}>EN</button>
         </form>
+      </section>
+      <section className="panel" style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <b>{t.myListings} ({mine.length})</b>
+        {mine.length === 0 && <span style={{ color: 'var(--muted)', fontSize: 14 }}>{t.noMyListings}</span>}
+        {mine.map((m) => (
+          <div key={m.id} className="mine-row">
+            <Link href={`/bike/${m.id}`} className="mine-link">
+              {m.photos?.[0] ? <img src={m.photos[0]} alt="" className="mine-thumb" /> : <span className="mine-thumb" />}
+              <span style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
+                <b className="mine-title">{m.brand} {m.model} {m.year}</b>
+                <span style={{ fontSize: 13, color: 'var(--muted)' }}>
+                  {formatMoney(m.price, m.currency)} · {m.is_live ? t.statusLive : t.statusHidden} · WhatsApp {m.reveals}
+                </span>
+              </span>
+            </Link>
+            <form action={deleteMyListing}>
+              <input type="hidden" name="id" value={m.id} />
+              <ConfirmSubmit label={t.markSold} confirm={t.confirmDelete} className="btn btn-ghost" style={{ minHeight: 38, padding: '0 12px', fontSize: 13, color: '#B42318' }} />
+            </form>
+          </div>
+        ))}
       </section>
       <Link href="/sell" className="btn btn-primary" style={{ borderRadius: 999, minHeight: 50 }}>{t.postFree}</Link>
       <Link href="/saved" className="btn btn-ghost" style={{ borderRadius: 999, minHeight: 50 }}>{t.savedTitle}</Link>

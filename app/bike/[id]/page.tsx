@@ -101,7 +101,7 @@ export default async function BikePage({ params, searchParams }: Props) {
               id={l.id}
               masked={maskedPhone(l.phone_last2)}
               reveals={l.reveals}
-              labels={{ reveal: t.reveal, openWa: t.openWa, revealed: t.revealed, times: t.times, error: t.error }}
+              labels={{ reveal: t.reveal, openWa: t.openWa, revealed: t.revealed, times: t.times, error: t.error, tooMany: t.tooManyReveals }}
             />
           </section>
           <section className="safety">
