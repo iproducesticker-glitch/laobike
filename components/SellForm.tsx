@@ -33,6 +33,11 @@ export function SellForm({ userId, t, brands, types, provinces, years }: { userI
   const [error, setError] = useState('');
   const [pending, start] = useTransition();
 
+  // Numbers are typed as digits but shown with thousands separators (70,000,000).
+  const setDigits = (k: 'price' | 'km') => (e: React.ChangeEvent<HTMLInputElement>) =>
+    setForm((f) => ({ ...f, [k]: e.target.value.replace(/\D/g, '').replace(/^0+(?=\d)/, '').slice(0, 13) }));
+  const grouped = (v: string) => (v ? Number(v).toLocaleString('en-US') : '');
+
   const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) =>
     setForm((f) => ({ ...f, [k]: e.target.value }));
 
@@ -102,7 +107,7 @@ export function SellForm({ userId, t, brands, types, provinces, years }: { userI
           <label className="lb">{t.type}<select className="f" value={form.type} onChange={set('type')}>{types.map((o) => <option key={o.v} value={o.v}>{o.label}</option>)}</select></label>
           <label className="lb">{t.year}<select className="f" value={form.year} onChange={set('year')}>{years.map((y) => <option key={y}>{y}</option>)}</select></label>
           <label className="lb">{t.engineCc}<input className="f" type="number" inputMode="numeric" min={0} max={3000} value={form.cc} onChange={set('cc')} placeholder="125" /></label>
-          <label className="lb">{t.mileage}<input className="f" type="number" inputMode="numeric" min={0} value={form.km} onChange={set('km')} placeholder="15000" /></label>
+          <label className="lb">{t.mileage}<input className="f" type="text" inputMode="numeric" autoComplete="off" value={grouped(form.km)} onChange={setDigits('km')} placeholder="15,000" /></label>
           <label className="lb">{t.color}<input className="f" maxLength={40} value={form.color} onChange={set('color')} /></label>
           <label className="lb">{t.papers}
             <select className="f" value={form.papers} onChange={set('papers')}>
@@ -118,7 +123,7 @@ export function SellForm({ userId, t, brands, types, provinces, years }: { userI
       <section className="panel section">
         <h2 className="h-sec">3. {t.priceLoc}</h2>
         <div className="form-grid">
-          <label className="lb">{t.price} *<input className="f" required type="number" inputMode="numeric" min={1} value={form.price} onChange={set('price')} placeholder="25000000" /></label>
+          <label className="lb">{t.price} *<input className="f" required type="text" inputMode="numeric" autoComplete="off" value={grouped(form.price)} onChange={setDigits('price')} placeholder="25,000,000" /></label>
           <label className="lb">{t.currency}
             <select className="f" value={form.cur} onChange={set('cur')}>
               <option value="LAK">₭ LAK</option><option value="USD">$ USD</option><option value="THB">฿ THB</option>
