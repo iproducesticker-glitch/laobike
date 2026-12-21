@@ -34,14 +34,13 @@ export default async function RootLayout({ children }: { children: React.ReactNo
         <div className="page">
           <header className="site-header">
             <div className="wrap">
-              {user ? (
-                <Link href="/me" className="greet"><small>{t.hello}</small><b>{name}</b></Link>
-              ) : (
-                <Link href="/" className="logo" aria-label="LaoBike">
-                  <LogoMark />
-                  <span className="logo-text">LaoBike</span>
-                </Link>
-              )}
+              <Link href="/" className="logo" aria-label="LaoBike.LA">
+                <LogoMark />
+                <span className="logo-col">
+                  <span className="logo-text">LaoBike<span>.LA</span></span>
+                  {user && <small className="greet">{t.hello} {name.split(" ")[0]}</small>}
+                </span>
+              </Link>
               <nav className="top-links" aria-label="Main">
                 <Link href="/">{t.navHome}</Link>
                 <Link href="/saved">{t.navSaved}</Link>
