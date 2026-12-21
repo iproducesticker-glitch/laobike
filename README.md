@@ -1,4 +1,4 @@
-# LaoBike.com
+# LaoBike
 
 Used-motorbike marketplace for Laos (Lao + English).
 

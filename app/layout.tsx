@@ -13,8 +13,8 @@ const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'sw
 const lao = Noto_Sans_Lao({ subsets: ['lao'], variable: '--font-lao', weight: ['400', '500', '600', '700'], display: 'swap' });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://laobike.com'),
-  title: { default: 'LaoBike.com – ຊື້-ຂາຍ ລົດຈັກມືສອງ ທົ່ວລາວ', template: '%s · LaoBike.com' },
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://laobike.vercel.app'),
+  title: { default: 'LaoBike – ຊື້-ຂາຍ ລົດຈັກມືສອງ ທົ່ວລາວ', template: '%s · LaoBike' },
   description: 'ຊື້-ຂາຍ ລົດຈັກມືສອງ ທົ່ວລາວ. ລົງປະກາດຟຣີ, ຕິດຕໍ່ຜູ້ຂາຍໂດຍກົງທາງ WhatsApp. Buy and sell used motorbikes in Laos.',
 };
 
@@ -35,9 +35,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               {user ? (
                 <Link href="/me" className="greet"><small>{t.hello}</small><b>{name}</b></Link>
               ) : (
-                <Link href="/" className="logo" aria-label="LaoBike.com">
+                <Link href="/" className="logo" aria-label="LaoBike">
                   <LogoMark />
-                  <span className="logo-text">LaoBike<span>.com</span></span>
+                  <span className="logo-text">LaoBike</span>
                 </Link>
               )}
               <nav className="top-links" aria-label="Main">
@@ -67,7 +67,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <BottomNav labels={{ home: t.navHome, sell: t.navSell, saved: t.navSaved, account: t.navAccount }} />
           <footer className="site-footer">
             <div className="wrap">
-              <span>laobike.com · {t.footer}</span>
+              <span>laobike.vercel.app · {t.footer}</span>
               <span>{t.priceNote}</span>
             </div>
           </footer>

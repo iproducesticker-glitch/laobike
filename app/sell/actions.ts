@@ -73,7 +73,7 @@ export async function createListing(input: NewListingInput): Promise<{ error: 'a
   }
 
   // Tell the admin. A failed email never blocks the listing.
-  const site = process.env.NEXT_PUBLIC_SITE_URL || 'https://laobike.com';
+  const site = process.env.NEXT_PUBLIC_SITE_URL || 'https://laobike.vercel.app';
   const subject = `ປະກາດໃໝ່: ${brand} ${model} ${year}`;
   const html = `<h2>${escapeHtml(subject)}</h2>
 <p><b>ລາຄາ:</b> ${escapeHtml(formatMoney(price, currency))}<br>
