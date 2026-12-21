@@ -4,7 +4,7 @@ import { supabaseBrowser } from '@/lib/supabase/browser';
 import { MAX_PHOTOS } from '@/lib/constants';
 import { DISTRICTS } from '@/lib/districts';
 import type { T } from '@/lib/i18n';
-import { createListing, type NewListingInput } from '@/app/sell/actions';
+import { createListing, updateListing, type NewListingInput } from '@/app/sell/actions';
 import { LockIcon, PhotoIcon } from './Icons';
 import { NumberField } from './NumberField';
 
@@ -25,12 +25,22 @@ async function shrink(file: File | Blob, max = 1600, quality = 0.82): Promise<Bl
   }
 }
 
-export function SellForm({ userId, t, brands, types, provinces, years, lang }: { userId: string; t: T; brands: string[]; types: Opt[]; provinces: Opt[]; years: string[]; lang: 'lo' | 'en' }) {
-  const [form, setForm] = useState<Omit<NewListingInput, 'photos'>>({
-    brand: 'Honda', model: '', type: 'scooter', year: years[3] ?? years[0], cc: '', km: '', color: '', papers: 'full',
-    desc: '', price: '', cur: 'LAK', prov: 'vtc', district: '', phone: '',
+type FormProps = {
+  userId: string; t: T; brands: string[]; types: Opt[]; provinces: Opt[]; years: string[]; lang: 'lo' | 'en';
+  /** When set, the form edits this listing (admin only) instead of posting a new one. */
+  editId?: string;
+  initial?: NewListingInput;
+};
+
+export function SellForm({ userId, t, brands, types, provinces, years, lang, editId, initial }: FormProps) {
+  const [form, setForm] = useState<Omit<NewListingInput, 'photos'>>(() => {
+    if (initial) { const { photos: _p, ...rest } = initial; return rest; }
+    return {
+      brand: 'Honda', model: '', type: 'scooter', year: years[3] ?? years[0], cc: '', km: '', color: '', papers: 'full',
+      desc: '', price: '', cur: 'LAK', prov: 'vtc', district: '', phone: '',
+    };
   });
-  const [photos, setPhotos] = useState<string[]>([]);
+  const [photos, setPhotos] = useState<string[]>(initial?.photos ?? []);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState('');
   const [pending, start] = useTransition();
@@ -68,8 +78,8 @@ export function SellForm({ userId, t, brands, types, provinces, years, lang }: {
     const digits = form.phone.replace(/\D/g, '');
     if (!form.model.trim() || !Number(form.price) || !form.prov || digits.length < 8) { setError(t.formError); return; }
     start(async () => {
-      const r = await createListing({ ...form, photos });
-      if (r?.error === 'auth') window.location.href = '/signin?next=/sell';
+      const r = editId ? await updateListing(editId, { ...form, photos }) : await createListing({ ...form, photos });
+      if (r?.error === 'auth') window.location.href = `/signin?next=${editId ? `/admin/edit/${editId}` : '/sell'}`;
       else if (r?.error === 'invalid') setError(t.formError);
       else if (r?.error === 'limit') setError(t.tooManyPosts);
       else if (r?.error) setError(t.saveError);
@@ -153,9 +163,9 @@ export function SellForm({ userId, t, brands, types, provinces, years, lang }: {
       {error && <div className="alert" role="alert">{error}</div>}
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, alignItems: 'center' }}>
         <button type="submit" className="btn btn-primary" disabled={pending || uploading} style={{ minHeight: 52, padding: '0 28px', fontSize: 16 }}>
-          {pending ? t.publishing : t.publish}
+          {editId ? (pending ? t.savingChanges : t.saveChanges) : (pending ? t.publishing : t.publish)}
         </button>
-        <span style={{ fontSize: 13, color: 'var(--muted)' }}>{t.publishNote}</span>
+        {!editId && <span style={{ fontSize: 13, color: 'var(--muted)' }}>{t.publishNote}</span>}
       </div>
     </form>
   );

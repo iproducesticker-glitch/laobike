@@ -1,6 +1,7 @@
 'use server';
+import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
-import { displayName, getUser, providerOf } from '@/lib/auth';
+import { displayName, getUser, isAdmin, providerOf } from '@/lib/auth';
 import { BIKE_TYPES, BRANDS, CURRENCIES, MAX_PHOTOS, MAX_POSTS_PER_DAY, PAPERS, PROVINCES, provinceName, type Currency, type Papers } from '@/lib/constants';
 import { formatMoney } from '@/lib/money';
 import { normalizeLaoPhone } from '@/lib/phone';
@@ -19,10 +20,8 @@ export interface NewListingInput {
 const int = (v: string, max: number) => Math.min(max, Math.max(0, Math.round(Number(String(v).replace(/[^\d.]/g, '')) || 0)));
 const clip = (v: unknown, n: number) => String(v ?? '').trim().slice(0, n);
 
-export async function createListing(input: NewListingInput): Promise<{ error: 'auth' | 'invalid' | 'save' | 'limit' } | void> {
-  const user = await getUser();
-  if (!user) return { error: 'auth' };
-
+/** Checks and tidies form input. Returns null when a required field is missing or wrong. */
+function cleanListing(input: NewListingInput, photoOk: (url: string) => boolean) {
   const brand = BRANDS.includes(input.brand) ? input.brand : 'Other';
   const model = clip(input.model, 80);
   const type = BIKE_TYPES.some((x) => x[0] === input.type) ? input.type : 'scooter';
@@ -34,24 +33,40 @@ export async function createListing(input: NewListingInput): Promise<{ error: 'a
   const price = int(input.price, 1e12);
   const province = PROVINCES.some((p) => p[0] === input.prov) ? input.prov : '';
   const phone = normalizeLaoPhone(input.phone);
-  const photoPrefix = `${SUPABASE_URL}/storage/v1/object/public/bike-photos/${user.id}/`;
-  const photos = (input.photos ?? []).filter((u) => typeof u === 'string' && u.startsWith(photoPrefix)).slice(0, MAX_PHOTOS);
+  const photos = (input.photos ?? []).filter((u) => typeof u === 'string' && photoOk(u)).slice(0, MAX_PHOTOS);
 
-  if (!model || !price || !province || !phone || year < 1970) return { error: 'invalid' };
+  if (!model || !price || !province || !phone || year < 1970) return null;
 
   const color = clip(input.color, 40) || null;
   const district = isDistrictOf(province, input.district) ? input.district : null;
+  return {
+    phone,
+    fields: {
+      brand, model, type, year, cc, km, color, papers,
+      description: clip(input.desc, 3000) || null,
+      price, currency,
+      province, district,
+      photos,
+      search_text: buildSearchText({ brand, model, year, cc, type, province, district, color }),
+      phone_last2: phone.slice(-2),
+    },
+  };
+}
+
+export async function createListing(input: NewListingInput): Promise<{ error: 'auth' | 'invalid' | 'save' | 'limit' } | void> {
+  const user = await getUser();
+  if (!user) return { error: 'auth' };
+
+  const photoPrefix = `${SUPABASE_URL}/storage/v1/object/public/bike-photos/${user.id}/`;
+  const clean = cleanListing(input, (u) => u.startsWith(photoPrefix));
+  if (!clean) return { error: 'invalid' };
+  const { phone } = clean;
+  const { brand, model, year, price, currency, province, photos } = clean.fields;
   const row = {
     user_id: user.id,
     seller_name: displayName(user),
     seller_provider: providerOf(user),
-    brand, model, type, year, cc, km, color, papers,
-    description: clip(input.desc, 3000) || null,
-    price, currency,
-    province, district,
-    photos,
-    search_text: buildSearchText({ brand, model, year, cc, type, province, district, color }),
-    phone_last2: phone.slice(-2),
+    ...clean.fields,
   };
 
   const db = supabaseAdmin();
@@ -87,4 +102,27 @@ export async function createListing(input: NewListingInput): Promise<{ error: 'a
   await db.from('email_log').insert({ listing_id: id, subject, status: mail.status, detail: mail.detail ?? null });
 
   redirect(`/bike/${id}?posted=1`);
+}
+
+/** Admin only: changes any listing's details, photos and WhatsApp number. */
+export async function updateListing(id: string, input: NewListingInput): Promise<{ error: 'auth' | 'invalid' | 'save' } | void> {
+  const user = await getUser();
+  if (!isAdmin(user)) return { error: 'auth' };
+  const bucket = `${SUPABASE_URL}/storage/v1/object/public/bike-photos/`;
+  const clean = cleanListing(input, (u) => u.startsWith(bucket));
+  if (!clean) return { error: 'invalid' };
+
+  const db = supabaseAdmin();
+  const { data, error } = await db.from('listings').update(clean.fields).eq('id', id).select('id').single();
+  if (error || !data) {
+    console.error('updateListing', error);
+    return { error: 'save' };
+  }
+  const { error: cErr } = await db.from('listing_contacts').upsert({ listing_id: id, phone: clean.phone }, { onConflict: 'listing_id' });
+  if (cErr) {
+    console.error('updateListing contact', cErr);
+    return { error: 'save' };
+  }
+  revalidatePath('/', 'layout');
+  redirect(`/bike/${id}?edited=1`);
 }

@@ -78,7 +78,8 @@ export default async function Admin() {
                     <td>{formatMoney(r.price, r.currency)}</td>
                     <td><strong style={{ fontSize: 16 }}>{r.reveals}</strong></td>
                     <td><span className={`status ${r.is_live ? 'status-live' : 'status-hidden'}`}>{r.is_live ? t.live : t.hidden}</span></td>
-                    <td>
+                    <td style={{ display: 'flex', gap: 6 }}>
+                      <Link href={`/admin/edit/${r.id}`} className="small-btn" style={{ display: 'inline-flex', alignItems: 'center', textDecoration: 'none', color: 'var(--ink)' }}>{t.edit}</Link>
                       <form action={setListingLive}>
                         <input type="hidden" name="id" value={r.id} />
                         <input type="hidden" name="live" value={r.is_live ? '0' : '1'} />
