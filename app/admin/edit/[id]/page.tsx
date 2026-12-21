@@ -27,7 +27,7 @@ export default async function EditListing({ params }: { params: Promise<{ id: st
     return (
       <div className="empty" style={{ maxWidth: 560, margin: '40px auto' }}>
         <p>{t.notFound}</p>
-        <Link href="/admin">← {t.back}</Link>
+        <Link href="/admin" className="back-btn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>{t.back}</Link>
       </div>
     );
   }
@@ -38,7 +38,7 @@ export default async function EditListing({ params }: { params: Promise<{ id: st
 
   return (
     <div style={{ maxWidth: 860, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 16 }}>
-      <Link href={`/bike/${id}`} style={{ fontWeight: 600, display: 'inline-flex', minHeight: 44, alignItems: 'center' }}>← {t.back}</Link>
+      <Link href={`/bike/${id}`} className="back-btn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>{t.back}</Link>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
         <h1 style={{ margin: 0, fontSize: 28 }}>{t.editTitle}</h1>
         <p style={{ margin: 0, color: 'var(--muted)', fontSize: 15 }}>{t.editSub}</p>

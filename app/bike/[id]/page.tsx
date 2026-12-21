@@ -41,7 +41,7 @@ export default async function BikePage({ params, searchParams }: Props) {
     return (
       <div className="empty" style={{ maxWidth: 560, margin: '40px auto' }}>
         <p>{t.notFound}</p>
-        <Link href="/">← {t.back}</Link>
+        <Link href="/" className="back-btn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>{t.back}</Link>
       </div>
     );
   }
@@ -72,7 +72,7 @@ export default async function BikePage({ params, searchParams }: Props) {
         </div>
       )}
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, marginBottom: 8 }}>
-        <Link href="/" style={{ fontWeight: 600, display: 'inline-flex', minHeight: 44, alignItems: 'center' }}>← {t.back}</Link>
+        <Link href="/" className="back-btn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>{t.back}</Link>
         {admin && <Link href={`/admin/edit/${l.id}`} className="btn btn-primary" style={{ minHeight: 40, padding: '0 18px', borderRadius: 999 }}>✎ {t.edit}</Link>}
       </div>
       <div className="detail">

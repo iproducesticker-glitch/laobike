@@ -1,7 +1,7 @@
 'use client';
 import { useEffect } from 'react';
 
-const TAPPABLE = '.card, .cat, .thumbs button, .gal-slide, .btn, .bottom-nav a';
+const TAPPABLE = '.card, .cat, .thumbs button, .gal-slide, .btn, .back-btn, .bottom-nav a';
 
 /**
  * Makes taps feel instant on phones. iOS Safari only shows :active styles when a touch listener exists,
