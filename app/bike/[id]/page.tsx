@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { notFound } from 'next/navigation';
 import { getPrefs } from '@/lib/prefs';
 import { getListing } from '@/lib/listings';
 import { getUser, isAdmin } from '@/lib/auth';
@@ -7,6 +8,9 @@ import { provinceName, typeName } from '@/lib/constants';
 import { bikeTitle, ccText, joinKnown, kmText, modelText, priceText, yearText } from '@/lib/bike';
 import { papersLabel, timeAgo } from '@/lib/i18n';
 import { maskedPhone } from '@/lib/phone';
+import { bikeJsonLd, bikePageDescription, bikePageTitle, breadcrumbJsonLd, pageMeta } from '@/lib/seo';
+import { JsonLd } from '@/components/JsonLd';
+import { LANDINGS, landingHeading, landingHref } from '@/lib/landing';
 import { Gallery } from '@/components/Gallery';
 import { districtName } from '@/lib/districts';
 import { RevealPhone } from '@/components/RevealPhone';
@@ -19,13 +23,9 @@ type Props = { params: Promise<{ id: string }>; searchParams: Promise<Record<str
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const l = await getListing((await params).id);
-  if (!l) return { title: 'Not found' };
-  const title = bikeTitle(l);
-  return {
-    title,
-    description: joinKnown([title, kmText(l.km, 'km'), priceText(l), provinceName(l.province, 'lo')]),
-    openGraph: { title, images: l.photos[0] ? [l.photos[0]] : [] },
-  };
+  if (!l) notFound();
+  const title = bikePageTitle(l);
+  return { title, ...pageMeta({ title, description: bikePageDescription(l), path: `/bike/${l.id}`, image: l.photos[0] }) };
 }
 
 export default async function BikePage({ params, searchParams }: Props) {
@@ -37,16 +37,11 @@ export default async function BikePage({ params, searchParams }: Props) {
   const [l, user] = await Promise.all([getListing(id), getUser()]);
   const admin = isAdmin(user);
 
-  if (!l) {
-    return (
-      <div className="empty" style={{ maxWidth: 560, margin: '40px auto' }}>
-        <p>{t.notFound}</p>
-        <Link href="/" className="back-btn"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6" /></svg>{t.back}</Link>
-      </div>
-    );
-  }
+  if (!l) notFound();
 
   const title = bikeTitle(l, lang);
+  const related = LANDINGS.filter((x) => l[x.kind] === x.value);
+  const parent = related.find((x) => x.kind === 'brand') ?? related[0];
   const specs: [string, string][] = [
     [t.brand, l.brand || t.notGiven],
     [t.model, modelText(l.model) || t.notGiven],
@@ -61,6 +56,14 @@ export default async function BikePage({ params, searchParams }: Props) {
 
   return (
     <>
+      <JsonLd data={bikeJsonLd(l)} />
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: 'LaoBike', path: '/' },
+          ...(parent ? [{ name: landingHeading(parent, 'lo'), path: landingHref(parent) }] : []),
+          { name: bikeTitle(l), path: `/bike/${l.id}` },
+        ])}
+      />
       {posted && (
         <div className="banner banner-ok" role="status" style={{ borderRadius: 12, border: '1px solid #B7DFC3', marginBottom: 16 }}>
           <div className="wrap"><CheckIcon />{t.toastPosted}</div>
@@ -127,6 +130,12 @@ export default async function BikePage({ params, searchParams }: Props) {
           </section>
         </aside>
       </div>
+      {related.length > 0 && (
+        <nav className="browse" aria-label={t.seeMore}>
+          <strong>{t.seeMore}</strong>
+          {related.map((x) => <Link key={x.slug} className="pill" href={landingHref(x)}>{landingHeading(x, lang)}</Link>)}
+        </nav>
+      )}
     </>
   );
 }

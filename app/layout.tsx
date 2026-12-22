@@ -18,7 +18,7 @@ const lao = Noto_Sans_Lao({ subsets: ['lao'], variable: '--font-lao', display: '
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: { default: 'LaoBike – ຊື້-ຂາຍ ລົດຈັກມືສອງ ທົ່ວລາວ', template: '%s · LaoBike' },
+  title: { default: 'ຊື້ ຂາຍ ລົດຈັກມືສອງ ທົ່ວລາວ – LaoBike', template: '%s · LaoBike' },
   description: 'ຊື້-ຂາຍ ລົດຈັກມືສອງ ທົ່ວລາວ. ລົງປະກາດຟຣີ, ຕິດຕໍ່ຜູ້ຂາຍໂດຍກົງທາງ WhatsApp. Buy and sell used motorbikes in Laos.',
 };
 

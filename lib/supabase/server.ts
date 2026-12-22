@@ -20,6 +20,11 @@ export async function supabaseServer() {
   });
 }
 
+/** Anonymous client without cookies, for public data that is the same for everyone. Row Level Security applies. */
+export function supabasePublic() {
+  return createClient(SUPABASE_URL, SUPABASE_ANON_KEY, { auth: { persistSession: false, autoRefreshToken: false } });
+}
+
 /** Full-access client. Server only: never import this from a client component. */
 export function supabaseAdmin() {
   const key = serviceRoleKey();

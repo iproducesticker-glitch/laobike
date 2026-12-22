@@ -1,19 +1,22 @@
 import type { MetadataRoute } from 'next';
-import { isSupabaseConfigured } from '@/lib/supabase/config';
-import { supabaseServer } from '@/lib/supabase/server';
+import { landingHref, landingsWithBikes } from '@/lib/landing';
+import { listingsForSitemap } from '@/lib/listings';
 import { SITE_URL } from '@/lib/site';
 
-const site = SITE_URL;
-export const revalidate = 3600;
+export const dynamic = 'force-dynamic';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const pages: MetadataRoute.Sitemap = [{ url: site, changeFrequency: 'hourly', priority: 1 }];
-  if (!isSupabaseConfigured()) return pages;
+  const languages = { lo: `${SITE_URL}/`, en: `${SITE_URL}/en` };
+  const pages: MetadataRoute.Sitemap = [
+    { url: `${SITE_URL}/`, alternates: { languages } },
+    { url: `${SITE_URL}/en`, alternates: { languages } },
+  ];
   try {
-    const db = await supabaseServer();
-    const { data } = await db.from('listings').select('id, created_at').eq('is_live', true)
-      .order('created_at', { ascending: false }).limit(5000);
-    for (const r of data ?? []) pages.push({ url: `${site}/bike/${r.id}`, lastModified: r.created_at, changeFrequency: 'weekly', priority: 0.7 });
-  } catch { /* the home page alone is still a valid sitemap */ }
+    const bikes = await listingsForSitemap();
+    for (const { landing } of landingsWithBikes(bikes)) pages.push({ url: SITE_URL + landingHref(landing) });
+    for (const b of bikes) pages.push({ url: `${SITE_URL}/bike/${b.id}`, lastModified: b.created_at, images: b.photos });
+  } catch (e) {
+    console.error('sitemap', e); // the home pages alone are still a valid sitemap
+  }
   return pages;
 }

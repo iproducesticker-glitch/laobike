@@ -44,6 +44,10 @@ const lo = {
   toastPosted: 'ລົງປະກາດສຳເລັດ ແລະ ຂຶ້ນເວັບແລ້ວ. ລະບົບໄດ້ສົ່ງອີເມວແຈ້ງແອັດມິນແລ້ວ.',
   notConfigured: 'ເວັບຍັງບໍ່ໄດ້ເຊື່ອມຕໍ່ຖານຂໍ້ມູນ. ກຳລັງສະແດງຂໍ້ມູນຕົວຢ່າງ.', sample: 'ຂໍ້ມູນຕົວຢ່າງ',
   yr: 'ປີ', papersK: 'ເອກະສານ', typeK: 'ປະເພດ', colorK: 'ສີ', notFound: 'ບໍ່ພົບປະກາດນີ້ ຫຼື ຖືກເຊື່ອງແລ້ວ.', error: 'ເກີດຂໍ້ຜິດພາດ. ກະລຸນາລອງໃໝ່.',
+  aboutTitle: 'ຊື້ ຂາຍ ລົດຈັກມືສອງ ທົ່ວລາວ',
+  aboutBuy: 'ຊອກຫາລົດຈັກມືສອງ ຕາມຍີ່ຫໍ້, ລຸ້ນ, ລາຄາ, ປີຜະລິດ ແລະ ແຂວງ. ເບິ່ງຮູບ ແລະ ຂໍ້ມູນລົດ ແລ້ວຕິດຕໍ່ຜູ້ຂາຍໂດຍກົງທາງ WhatsApp.',
+  aboutSell: 'ຢາກຂາຍລົດຈັກ? ລົງປະກາດຟຣີ, ໃສ່ຮູບໄດ້ສູງສຸດ 10 ຮູບ ແລະ ປະກາດຂຶ້ນເວັບທັນທີ.',
+  seeMore: 'ເບິ່ງເພີ່ມ', landingMore: 'ຄົ້ນຫາ ແລະ ກອງລົດ', landingEmpty: 'ຍັງບໍ່ມີລົດໃນໝວດນີ້.',
 };
 
 type Dict = typeof lo;
@@ -92,6 +96,10 @@ const en: Dict = {
   toastPosted: 'Listing posted and live. An email notice was sent to the admin.',
   notConfigured: 'The site is not connected to its database yet. Showing sample data.', sample: 'Sample data',
   yr: 'Year', papersK: 'Papers', typeK: 'Type', colorK: 'Colour', notFound: 'This listing was not found or has been hidden.', error: 'Something went wrong. Please try again.',
+  aboutTitle: 'Used motorbikes for sale in Laos',
+  aboutBuy: 'Find a used motorbike by brand, model, price, year and province. See the photos and details, then contact the seller directly on WhatsApp.',
+  aboutSell: 'Selling a motorbike? Posting is free, with up to 10 photos, and your listing goes live at once.',
+  seeMore: 'See more', landingMore: 'Search and filter bikes', landingEmpty: 'No bikes here yet.',
 };
 
 export const DICT: Record<Lang, Dict> = { lo, en };

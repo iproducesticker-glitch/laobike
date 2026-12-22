@@ -13,7 +13,7 @@ const icons = {
 export function BottomNav({ labels }: { labels: { home: string; sell: string; saved: string; account: string } }) {
   const path = usePathname();
   const items = [
-    { href: '/', key: 'home' as const, on: path === '/' || path.startsWith('/bike') },
+    { href: '/', key: 'home' as const, on: path === '/' || path === '/en' || path.startsWith('/bike') || path.startsWith('/motorbikes') },
     { href: '/sell', key: 'sell' as const, on: path.startsWith('/sell') },
     { href: '/saved', key: 'saved' as const, on: path.startsWith('/saved') },
     { href: '/me', key: 'account' as const, on: path.startsWith('/me') || path.startsWith('/signin') || path.startsWith('/admin') },

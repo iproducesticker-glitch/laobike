@@ -1,9 +1,11 @@
 import { cache } from 'react';
+import { unstable_cache } from 'next/cache';
 import { CC_BANDS, CURRENCIES, PAPERS, type Currency, type Papers } from './constants.ts';
 import { NO_PRICE } from './bike.ts';
 import { buildSearchText, matchesTokens, searchTokens } from './search.ts';
 import { isSupabaseConfigured } from './supabase/config.ts';
-import { supabaseServer } from './supabase/server.ts';
+import { supabasePublic, supabaseServer } from './supabase/server.ts';
+import { findLanding, landingsWithBikes } from './landing.ts';
 import { DEMO_LISTINGS } from './demo.ts';
 
 export interface Listing {
@@ -160,6 +162,49 @@ export const getListing = cache(async (id: string): Promise<Listing | null> => {
   const { data } = await supabase.from('listings').select(PUBLIC_COLUMNS).eq('id', id).eq('is_live', true).maybeSingle();
   return (data as unknown as Listing) ?? null;
 });
+
+/** The newest bikes of one brand, province or type page. Cached per request: the title and the body share one query. */
+export const landingListings = cache(async (slug: string): Promise<SearchResult> => {
+  const l = findLanding(slug);
+  if (!l) return { items: [], total: 0, demo: false };
+  return searchListings(parseFilters({ [l.kind]: l.value }));
+});
+
+type SitemapRow = Pick<Listing, 'id' | 'brand' | 'province' | 'type' | 'photos' | 'created_at'>;
+
+/** Every live listing, newest first. The database returns at most 1,000 rows at a time, so this reads page by page. */
+export async function listingsForSitemap(): Promise<SitemapRow[]> {
+  if (!isSupabaseConfigured()) return DEMO_LISTINGS;
+  const db = supabasePublic();
+  const rows: SitemapRow[] = [];
+  const size = 1000;
+  while (rows.length < 40000) {
+    const { data, error } = await db.from('listings').select('id,brand,province,type,photos,created_at').eq('is_live', true)
+      .order('created_at', { ascending: false }).order('id').range(rows.length, rows.length + size - 1);
+    if (error) throw error;
+    rows.push(...((data ?? []) as SitemapRow[]));
+    if ((data ?? []).length < size) break;
+  }
+  return rows;
+}
+
+const cachedLandings = unstable_cache(async () => {
+  const found = landingsWithBikes(await listingsForSitemap());
+  return found.map(({ landing, count }) => ({ slug: landing.slug, count }));
+}, ['landings'], { revalidate: 600 });
+
+/** The brand, province and type pages that have bikes. Counts can be up to 10 minutes old. */
+export async function getLandings() {
+  try {
+    return (await cachedLandings()).flatMap(({ slug, count }) => {
+      const landing = findLanding(slug);
+      return landing ? [{ landing, count }] : [];
+    });
+  } catch (e) {
+    console.error('getLandings', e); // the links are extra: the page still works without them
+    return [];
+  }
+}
 
 /** Number of live listings, used for the "free until 1,000 bikes" counter. */
 export async function countLiveListings(): Promise<number> {

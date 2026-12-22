@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { getPrefs } from '@/lib/prefs';
 import { countLiveListings, filtersHref, parseFilters, searchListings, PAGE_SIZE } from '@/lib/listings';
@@ -5,6 +6,10 @@ import { BIKE_TYPES, BRANDS, FREE_LISTING_LIMIT, KM_STEPS, PRICE_STEPS, PROVINCE
 import { formatMoney } from '@/lib/money';
 import { ListingCard } from '@/components/ListingCard';
 import { AutoSubmitSelect } from '@/components/AutoSubmitSelect';
+import { BrowseLinks } from '@/components/BrowseLinks';
+import { JsonLd } from '@/components/JsonLd';
+import { homeMetadata } from '@/lib/home-meta';
+import { siteJsonLd } from '@/lib/seo';
 import { CategoryIcon, FilterIcon, SearchIcon } from '@/components/Icons';
 
 export const dynamic = 'force-dynamic';
@@ -29,7 +34,19 @@ function PromoArt() {
   );
 }
 
-export default async function Home({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
+
+export async function generateMetadata({ searchParams }: Props): Promise<Metadata> {
+  const meta = homeMetadata('lo');
+  const f = parseFilters(await searchParams);
+  const href = filtersHref(f);
+  if (href === '/') return meta;
+  // Later pages lead Google to older bikes. Search and filter results are endless variations of the same bikes, so they stay out.
+  if (href === `/?page=${f.page}`) return { ...meta, alternates: { canonical: href } };
+  return { ...meta, alternates: undefined, robots: { index: false, follow: true } };
+}
+
+export default async function Home({ searchParams }: Props) {
   const { lang, t } = await getPrefs();
   const f = parseFilters(await searchParams);
   const [{ items, total, demo }, liveCount] = await Promise.all([searchListings(f), countLiveListings()]);
@@ -168,6 +185,20 @@ export default async function Home({ searchParams }: { searchParams: Promise<Rec
           <span>{f.page} / {pages}</span>
           {f.page < pages && <Link className="btn btn-ghost" style={{ borderRadius: 999 }} href={filtersHref({ ...f, page: f.page + 1 })}>{t.next}</Link>}
         </nav>
+      )}
+      {!f.q && !filtering && !f.type && f.page === 1 && (
+        <section className="panel about">
+          <JsonLd data={siteJsonLd()} />
+          <h2>{t.aboutTitle}</h2>
+          <p>{t.aboutBuy}</p>
+          <p>{t.aboutSell}</p>
+          <BrowseLinks t={t} lang={lang} />
+          {/* A plain link: Next.js would preload /en, and opening /en switches the language. */}
+          <p className="about-langs">
+            {lang === 'lo' && <a href="/en" hrefLang="en">Used motorbikes for sale in Laos</a>}
+            <span lang="th">ซื้อขายมอเตอร์ไซค์มือสองในลาว</span>
+          </p>
+        </section>
       )}
     </>
   );
