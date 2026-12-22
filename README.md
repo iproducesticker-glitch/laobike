@@ -3,7 +3,7 @@
 Used-motorbike marketplace for Laos (Lao + English).
 
 - Free posting, listings go live instantly; the admin gets an email for each one.
-- Sign in with Google or Facebook (via Supabase Auth).
+- Sign in with Google (via Supabase Auth).
 - Seller's WhatsApp number is hidden until a buyer taps to reveal it; every reveal is counted.
 - Word search: `honda`, `pcx`, `160` or `honda pcx 160` all find a Honda PCX 160.
 - Filters: province, type, brand, max price, year, engine size, mileage, papers (complete / usage certificate / none).
