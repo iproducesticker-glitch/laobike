@@ -1,5 +1,6 @@
 import { cache } from 'react';
 import { CC_BANDS, CURRENCIES, PAPERS, type Currency, type Papers } from './constants.ts';
+import { NO_PRICE } from './bike.ts';
 import { buildSearchText, matchesTokens, searchTokens } from './search.ts';
 import { isSupabaseConfigured } from './supabase/config.ts';
 import { supabaseServer } from './supabase/server.ts';
@@ -102,11 +103,13 @@ export async function searchListings(f: Filters): Promise<SearchResult> {
         (!f.type || l.type === f.type) &&
         (!f.brand || l.brand === f.brand) &&
         (!f.cur || l.currency === f.cur) &&
-        (!f.maxPrice || (l.currency === (f.cur || 'LAK') && l.price <= Number(f.maxPrice))) &&
+        (!f.maxPrice || (l.currency === (f.cur || 'LAK') && l.price > NO_PRICE && l.price <= Number(f.maxPrice))) &&
         (!f.minYear || l.year >= Number(f.minYear)) &&
-        (!f.cc || (l.cc >= CC_BANDS[f.cc][0] && l.cc <= CC_BANDS[f.cc][1])) &&
-        (!f.maxKm || l.km <= Number(f.maxKm)) &&
-        (!f.papers || l.papers === f.papers),
+        (!f.cc || (l.cc > 0 && l.cc >= CC_BANDS[f.cc][0] && l.cc <= CC_BANDS[f.cc][1])) &&
+        (!f.maxKm || (l.km > 0 && l.km <= Number(f.maxKm))) &&
+        (!f.papers || l.papers === f.papers) &&
+        ((f.sort !== 'low' && f.sort !== 'high') || l.price > NO_PRICE) &&
+        (f.sort !== 'km' || l.km > 0),
     );
     const sorters = {
       new: (a: Listing, b: Listing) => b.created_at.localeCompare(a.created_at),
@@ -127,11 +130,14 @@ export async function searchListings(f: Filters): Promise<SearchResult> {
   if (f.brand) q = q.eq('brand', f.brand);
   if (f.cur) q = q.eq('currency', f.cur);
   // A max price only means something in one currency: without a chosen currency it applies to kip.
-  if (f.maxPrice) q = q.eq('currency', f.cur || 'LAK').lte('price', Number(f.maxPrice));
+  if (f.maxPrice) q = q.eq('currency', f.cur || 'LAK').gt('price', NO_PRICE).lte('price', Number(f.maxPrice));
   if (f.minYear) q = q.gte('year', Number(f.minYear));
-  if (f.cc) q = q.gte('cc', CC_BANDS[f.cc][0]).lte('cc', CC_BANDS[f.cc][1]);
-  if (f.maxKm) q = q.lte('km', Number(f.maxKm));
+  if (f.cc) q = q.gt('cc', 0).gte('cc', CC_BANDS[f.cc][0]).lte('cc', CC_BANDS[f.cc][1]);
+  if (f.maxKm) q = q.gt('km', 0).lte('km', Number(f.maxKm));
   if (f.papers) q = q.eq('papers', f.papers);
+  // Bikes without a price or mileage can't be placed in that order, so those sorts leave them out.
+  if (f.sort === 'low' || f.sort === 'high') q = q.gt('price', NO_PRICE);
+  if (f.sort === 'km') q = q.gt('km', 0);
   // Prices in different currencies are never converted, so price order groups by currency first.
   if (f.sort === 'low') q = q.order('currency').order('price', { ascending: true });
   else if (f.sort === 'high') q = q.order('currency').order('price', { ascending: false });

@@ -4,7 +4,7 @@ import { getPrefs } from '@/lib/prefs';
 import { getListing } from '@/lib/listings';
 import { getUser, isAdmin } from '@/lib/auth';
 import { provinceName, typeName } from '@/lib/constants';
-import { formatMoney } from '@/lib/money';
+import { bikeTitle, ccText, joinKnown, kmText, modelText, priceText, yearText } from '@/lib/bike';
 import { papersLabel, timeAgo } from '@/lib/i18n';
 import { maskedPhone } from '@/lib/phone';
 import { Gallery } from '@/components/Gallery';
@@ -20,10 +20,10 @@ type Props = { params: Promise<{ id: string }>; searchParams: Promise<Record<str
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const l = await getListing((await params).id);
   if (!l) return { title: 'Not found' };
-  const title = `${l.brand} ${l.model} ${l.year}`;
+  const title = bikeTitle(l);
   return {
     title,
-    description: `${title} · ${l.km.toLocaleString('en-US')} km · ${formatMoney(l.price, l.currency)} · ${provinceName(l.province, 'lo')}`,
+    description: joinKnown([title, kmText(l.km, 'km'), priceText(l), provinceName(l.province, 'lo')]),
     openGraph: { title, images: l.photos[0] ? [l.photos[0]] : [] },
   };
 }
@@ -46,16 +46,16 @@ export default async function BikePage({ params, searchParams }: Props) {
     );
   }
 
-  const title = `${l.brand} ${l.model} ${l.year}`;
+  const title = bikeTitle(l, lang);
   const specs: [string, string][] = [
-    [t.brand, l.brand],
-    [t.model, l.model],
-    [t.yr, String(l.year)],
+    [t.brand, l.brand || t.notGiven],
+    [t.model, modelText(l.model) || t.notGiven],
+    [t.yr, yearText(l.year) || t.notGiven],
     [t.typeK, typeName(l.type, lang)],
-    [t.engineCc, `${l.cc} cc`],
-    [t.mileage, `${l.km.toLocaleString('en-US')} ${t.km}`],
+    [t.engineCc, ccText(l.cc) || t.notGiven],
+    [t.mileage, kmText(l.km, t.km) || t.notGiven],
     [t.papersK, papersLabel(t, l.papers)],
-    [t.province, provinceName(l.province, lang) + (l.district ? ` · ${districtName(l.province, l.district, lang)}` : '')],
+    [t.province, joinKnown([provinceName(l.province, lang), l.district ? districtName(l.province, l.district, lang) : '']) || t.notGiven],
   ];
   if (l.color) specs.push([t.colorK, l.color]);
 
@@ -98,8 +98,8 @@ export default async function BikePage({ params, searchParams }: Props) {
         <aside className="detail-side">
           <section className="panel" style={{ padding: 20, display: 'flex', flexDirection: 'column', gap: 10 }}>
             <h1 style={{ margin: 0, fontSize: 24, lineHeight: 1.3 }}>{title}</h1>
-            <span className="price" style={{ fontSize: 28 }}>{formatMoney(l.price, l.currency)}</span>
-            <span style={{ fontSize: 14, color: 'var(--ink-2)' }}>{provinceName(l.province, lang)} · {t.posted} {timeAgo(t, lang, l.created_at)}</span>
+            <span className="price" style={{ fontSize: 28 }}>{priceText(l) || t.noPrice}</span>
+            <span style={{ fontSize: 14, color: 'var(--ink-2)' }}>{joinKnown([provinceName(l.province, lang), `${t.posted} ${timeAgo(t, lang, l.created_at)}`])}</span>
           </section>
           <section className="panel contact">
             <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
@@ -110,12 +110,16 @@ export default async function BikePage({ params, searchParams }: Props) {
               </div>
             </div>
             <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink-2)' }}>{t.contactWa}</span>
-            <RevealPhone
-              id={l.id}
-              masked={maskedPhone(l.phone_last2)}
-              reveals={l.reveals}
-              labels={{ reveal: t.reveal, openWa: t.openWa, revealed: t.revealed, times: t.times, error: t.error, tooMany: t.tooManyReveals }}
-            />
+            {l.phone_last2 ? (
+              <RevealPhone
+                id={l.id}
+                masked={maskedPhone(l.phone_last2)}
+                reveals={l.reveals}
+                labels={{ reveal: t.reveal, openWa: t.openWa, revealed: t.revealed, times: t.times, error: t.error, tooMany: t.tooManyReveals }}
+              />
+            ) : (
+              <p style={{ margin: 0, fontSize: 14, color: 'var(--muted)' }}>{t.noContact}</p>
+            )}
           </section>
           <section className="safety">
             <strong>{t.safetyTitle}</strong>

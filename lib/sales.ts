@@ -1,7 +1,7 @@
 import { revalidatePath } from 'next/cache';
+import { bikeTitle, priceText } from './bike.ts';
 import { provinceName } from './constants.ts';
 import { escapeHtml, sendAdminEmail } from './email.ts';
-import { formatMoney } from './money.ts';
 import { supabaseAdmin } from './supabase/server.ts';
 
 /**
@@ -28,11 +28,11 @@ export async function recordSale(listingId: string, by: 'seller' | 'admin', owne
   });
   if (logErr) console.error('recordSale log', logErr);
 
-  const subject = `ຂາຍແລ້ວ: ${l.brand} ${l.model} ${l.year}`;
+  const subject = `ຂາຍແລ້ວ: ${bikeTitle(l)}`;
   const days = Math.max(0, Math.round((Date.parse(soldAt) - Date.parse(l.created_at)) / 86400000));
   const html = `<h2>${escapeHtml(subject)}</h2>
-<p><b>ລາຄາ:</b> ${escapeHtml(formatMoney(l.price, l.currency))}<br>
-<b>ແຂວງ:</b> ${escapeHtml(provinceName(l.province, 'lo'))}<br>
+<p><b>ລາຄາ:</b> ${escapeHtml(priceText(l) || 'ບໍ່ລະບຸ')}<br>
+<b>ແຂວງ:</b> ${escapeHtml(provinceName(l.province, 'lo') || 'ບໍ່ລະບຸ')}<br>
 <b>ຜູ້ຂາຍ:</b> ${escapeHtml(l.seller_name)}<br>
 <b>ໃຊ້ເວລາຂາຍ:</b> ${days} ມື້ · ເປີດເບີ ${l.reveals} ຄັ້ງ<br>
 <b>ໝາຍໂດຍ:</b> ${by === 'admin' ? 'ແອັດມິນ' : 'ຜູ້ຂາຍ'}</p>`;
