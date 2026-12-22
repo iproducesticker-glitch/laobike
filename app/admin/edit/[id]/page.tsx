@@ -5,6 +5,7 @@ import { getUser, isAdmin } from '@/lib/auth';
 import { isSupabaseConfigured } from '@/lib/supabase/config';
 import { supabaseAdmin } from '@/lib/supabase/server';
 import { BIKE_TYPES, BRANDS, PROVINCES, yearOptions } from '@/lib/constants';
+import { modelText, yearText } from '@/lib/bike';
 import { SellForm } from '@/components/SellForm';
 
 export const dynamic = 'force-dynamic';
@@ -34,7 +35,8 @@ export default async function EditListing({ params }: { params: Promise<{ id: st
 
   const L = lang === 'lo' ? 1 : 2;
   const years = yearOptions();
-  if (!years.includes(String(l.year))) years.push(String(l.year));
+  const year = yearText(l.year);
+  if (year && !years.includes(year)) years.push(year);
 
   return (
     <div style={{ maxWidth: 860, margin: '0 auto', display: 'flex', flexDirection: 'column', gap: 16 }}>
@@ -53,7 +55,7 @@ export default async function EditListing({ params }: { params: Promise<{ id: st
         lang={lang}
         editId={id}
         initial={{
-          brand: l.brand, model: l.model, type: l.type, year: String(l.year), cc: l.cc ? String(l.cc) : '', km: l.km ? String(l.km) : '',
+          brand: l.brand, model: modelText(l.model), type: l.type, year, cc: l.cc ? String(l.cc) : '', km: l.km ? String(l.km) : '',
           color: l.color ?? '', papers: l.papers, desc: l.description ?? '', price: String(l.price), cur: l.currency,
           prov: l.province, district: l.district ?? '', phone: c?.phone ?? '', photos: l.photos ?? [],
         }}

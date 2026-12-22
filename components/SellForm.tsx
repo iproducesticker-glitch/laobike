@@ -38,7 +38,7 @@ export function SellForm({ userId, t, brands, types, provinces, years, lang, edi
   const [form, setForm] = useState<Omit<NewListingInput, 'photos'>>(() => {
     if (initial) { const { photos: _p, ...rest } = initial; return rest; }
     return {
-      brand: 'Honda', model: '', type: 'scooter', year: years[3] ?? years[0], cc: '', km: '', color: '', papers: 'full',
+      brand: 'Honda', model: '', type: 'scooter', year: '', cc: '', km: '', color: '', papers: 'full',
       desc: '', price: '', cur: 'LAK', prov: 'vtc', district: '', phone: defaultPhone,
     };
   });
@@ -78,7 +78,7 @@ export function SellForm({ userId, t, brands, types, provinces, years, lang, edi
     e.preventDefault();
     setError('');
     const digits = form.phone.replace(/\D/g, '');
-    if (!form.model.trim() || !Number(form.price) || !form.prov || digits.length < 8) { setError(t.formError); return; }
+    if (!Number(form.price) || !form.prov || digits.length < 8) { setError(t.formError); return; }
     start(async () => {
       const r = editId ? await updateListing(editId, { ...form, photos }) : await createListing({ ...form, photos });
       if (r?.error === 'auth') window.location.href = `/signin?next=${editId ? `/admin/edit/${editId}` : '/sell'}`;
@@ -114,9 +114,9 @@ export function SellForm({ userId, t, brands, types, provinces, years, lang, edi
         <h2 className="h-sec">2. {t.bikeInfo}</h2>
         <div className="form-grid">
           <label className="lb">{t.brand} *<select className="f" value={form.brand} onChange={set('brand')}>{brands.map((b) => <option key={b}>{b}</option>)}</select></label>
-          <label className="lb">{t.model} *<input className="f" required maxLength={80} value={form.model} onChange={set('model')} placeholder="Click 125i" /></label>
+          <label className="lb">{t.model} ({t.optional})<input className="f" maxLength={80} value={form.model} onChange={set('model')} placeholder="Click 125i" /></label>
           <label className="lb">{t.type}<select className="f" value={form.type} onChange={set('type')}>{types.map((o) => <option key={o.v} value={o.v}>{o.label}</option>)}</select></label>
-          <label className="lb">{t.year}<select className="f" value={form.year} onChange={set('year')}>{years.map((y) => <option key={y}>{y}</option>)}</select></label>
+          <label className="lb">{t.year} ({t.optional})<select className="f" value={form.year} onChange={set('year')}><option value="">{t.notGiven}</option>{years.map((y) => <option key={y}>{y}</option>)}</select></label>
           <label className="lb">{t.engineCc}<input className="f" type="number" inputMode="numeric" min={0} max={3000} value={form.cc} onChange={set('cc')} placeholder="125" /></label>
           <label className="lb">{t.mileage}<NumberField className="f" value={form.km} onChange={setDigits('km')} maxDigits={7} placeholder="15,000" /></label>
           <label className="lb">{t.color}<input className="f" maxLength={40} value={form.color} onChange={set('color')} /></label>

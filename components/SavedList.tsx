@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import type { Listing } from '@/lib/listings';
 import { typeName } from '@/lib/constants';
+import { bikeName, yearText } from '@/lib/bike';
 import { formatMoney } from '@/lib/money';
 import type { Lang, T } from '@/lib/i18n';
 import { useSaved } from '@/lib/saved';
@@ -37,8 +38,8 @@ export function SavedList({ t, lang }: { t: T; lang: Lang }) {
           </div>
           <SaveButton id={l.id} labels={{ save: t.save, unsave: t.unsave }} />
           <div className="card-body">
-            <span className="kicker">{typeName(l.type, lang)} · {l.year}</span>
-            <Link href={`/bike/${l.id}`} className="card-title">{l.brand} {l.model}</Link>
+            <span className="kicker">{[typeName(l.type, lang), yearText(l.year)].filter(Boolean).join(' · ')}</span>
+            <Link href={`/bike/${l.id}`} className="card-title">{bikeName(l)}</Link>
             <div className="price-row">
               <span className="price" style={{ fontSize: 17 }}>{formatMoney(l.price, l.currency)}</span>
               <span className="plus" aria-hidden="true"><PlusIcon /></span>

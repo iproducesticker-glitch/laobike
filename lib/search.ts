@@ -1,4 +1,5 @@
 import { PROVINCES, BIKE_TYPES } from './constants.ts';
+import { modelText, yearText } from './bike.ts';
 import { districtName } from './districts.ts';
 
 /** Lower-case and keep only latin letters, digits and Lao script; everything else becomes a space. */
@@ -31,16 +32,17 @@ export interface SearchableBike {
  * so "honda", "pcx", "160", "pcx160" and "honda pcx 160" all find a Honda PCX 160.
  */
 export function buildSearchText(b: SearchableBike): string {
-  const modelJoined = b.model.replace(/[\s-]+/g, '');
+  const model = modelText(b.model);
+  const modelJoined = model.replace(/[\s-]+/g, '');
   const prov = PROVINCES.find((p) => p[0] === b.province);
   const type = BIKE_TYPES.find((t) => t[0] === b.type);
   const parts = [
     b.brand,
-    b.model,
+    model,
     modelJoined,
     b.brand + modelJoined,
     b.cc ? `${b.cc} ${b.cc}cc` : '',
-    b.year,
+    yearText(b.year),
     b.color ?? '',
     type ? `${type[1]} ${type[2]}` : '',
     prov ? `${prov[1]} ${prov[2]}` : '',

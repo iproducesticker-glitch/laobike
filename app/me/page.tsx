@@ -6,6 +6,7 @@ import { setLanguage } from '../actions/prefs';
 import { deleteMyListing, markMySold } from './actions';
 import { ConfirmSubmit } from '@/components/ConfirmSubmit';
 import { Thumb } from '@/components/Photo';
+import { bikeTitle } from '@/lib/bike';
 import { formatMoney } from '@/lib/money';
 import { normalizeLaoPhone, prettyPhone } from '@/lib/phone';
 import { isSupabaseConfigured } from '@/lib/supabase/config';
@@ -61,7 +62,7 @@ export default async function Me() {
             <Link href={`/bike/${m.id}`} className="mine-link">
               {m.photos?.[0] ? <Thumb src={m.photos[0]} className="mine-thumb" /> : <span className="mine-thumb" />}
               <span style={{ display: 'flex', flexDirection: 'column', minWidth: 0 }}>
-                <b className="mine-title">{m.brand} {m.model} {m.year}</b>
+                <b className="mine-title">{bikeTitle(m)}</b>
                 <span style={{ fontSize: 13, color: 'var(--muted)' }}>
                   {formatMoney(m.price, m.currency)} · {m.sold_at ? t.statusSold : m.is_live ? t.statusLive : t.statusHidden} · WhatsApp {m.reveals}
                 </span>

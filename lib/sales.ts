@@ -1,4 +1,5 @@
 import { revalidatePath } from 'next/cache';
+import { bikeTitle } from './bike.ts';
 import { provinceName } from './constants.ts';
 import { escapeHtml, sendAdminEmail } from './email.ts';
 import { formatMoney } from './money.ts';
@@ -28,7 +29,7 @@ export async function recordSale(listingId: string, by: 'seller' | 'admin', owne
   });
   if (logErr) console.error('recordSale log', logErr);
 
-  const subject = `ຂາຍແລ້ວ: ${l.brand} ${l.model} ${l.year}`;
+  const subject = `ຂາຍແລ້ວ: ${bikeTitle(l)}`;
   const days = Math.max(0, Math.round((Date.parse(soldAt) - Date.parse(l.created_at)) / 86400000));
   const html = `<h2>${escapeHtml(subject)}</h2>
 <p><b>ລາຄາ:</b> ${escapeHtml(formatMoney(l.price, l.currency))}<br>

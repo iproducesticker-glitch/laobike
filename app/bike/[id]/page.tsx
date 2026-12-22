@@ -4,6 +4,7 @@ import { getPrefs } from '@/lib/prefs';
 import { getListing } from '@/lib/listings';
 import { getUser, isAdmin } from '@/lib/auth';
 import { provinceName, typeName } from '@/lib/constants';
+import { bikeTitle, modelText, yearText } from '@/lib/bike';
 import { formatMoney } from '@/lib/money';
 import { papersLabel, timeAgo } from '@/lib/i18n';
 import { maskedPhone } from '@/lib/phone';
@@ -20,7 +21,7 @@ type Props = { params: Promise<{ id: string }>; searchParams: Promise<Record<str
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const l = await getListing((await params).id);
   if (!l) return { title: 'Not found' };
-  const title = `${l.brand} ${l.model} ${l.year}`;
+  const title = bikeTitle(l);
   return {
     title,
     description: `${title} · ${l.km.toLocaleString('en-US')} km · ${formatMoney(l.price, l.currency)} · ${provinceName(l.province, 'lo')}`,
@@ -46,11 +47,11 @@ export default async function BikePage({ params, searchParams }: Props) {
     );
   }
 
-  const title = `${l.brand} ${l.model} ${l.year}`;
+  const title = bikeTitle(l);
   const specs: [string, string][] = [
     [t.brand, l.brand],
-    [t.model, l.model],
-    [t.yr, String(l.year)],
+    [t.model, modelText(l.model) || t.notGiven],
+    [t.yr, yearText(l.year) || t.notGiven],
     [t.typeK, typeName(l.type, lang)],
     [t.engineCc, `${l.cc} cc`],
     [t.mileage, `${l.km.toLocaleString('en-US')} ${t.km}`],

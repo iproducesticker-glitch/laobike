@@ -3,6 +3,7 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { displayName, getUser, isAdmin, providerOf } from '@/lib/auth';
 import { BIKE_TYPES, BRANDS, CURRENCIES, MAX_PHOTOS, MAX_POSTS_PER_DAY, PAPERS, PROVINCES, provinceName, type Currency, type Papers } from '@/lib/constants';
+import { bikeTitle, NO_MODEL, NO_YEAR } from '@/lib/bike';
 import { formatMoney } from '@/lib/money';
 import { normalizeLaoPhone } from '@/lib/phone';
 import { buildSearchText } from '@/lib/search';
@@ -24,9 +25,9 @@ const clip = (v: unknown, n: number) => String(v ?? '').trim().slice(0, n);
 /** Checks and tidies form input. Returns null when a required field is missing or wrong. */
 function cleanListing(input: NewListingInput, photoOk: (url: string) => boolean) {
   const brand = BRANDS.includes(input.brand) ? input.brand : 'Other';
-  const model = clip(input.model, 80);
+  const model = clip(input.model, 80) || NO_MODEL;
   const type = BIKE_TYPES.some((x) => x[0] === input.type) ? input.type : 'scooter';
-  const year = int(input.year, 2100);
+  const year = Math.max(NO_YEAR, int(input.year, 2100));
   const cc = int(input.cc, 3000);
   const km = int(input.km, 2000000);
   const papers = (PAPERS as string[]).includes(input.papers) ? (input.papers as Papers) : 'full';
@@ -36,7 +37,7 @@ function cleanListing(input: NewListingInput, photoOk: (url: string) => boolean)
   const phone = normalizeLaoPhone(input.phone);
   const photos = (input.photos ?? []).filter((u) => typeof u === 'string' && photoOk(u)).slice(0, MAX_PHOTOS);
 
-  if (!model || !price || !province || !phone || year < 1970) return null;
+  if (!price || !province || !phone) return null;
 
   const color = clip(input.color, 40) || null;
   const district = isDistrictOf(province, input.district) ? input.district : null;
@@ -62,7 +63,7 @@ export async function createListing(input: NewListingInput): Promise<{ error: 'a
   const clean = cleanListing(input, (u) => u.startsWith(photoPrefix));
   if (!clean) return { error: 'invalid' };
   const { phone } = clean;
-  const { brand, model, year, price, currency, province, photos } = clean.fields;
+  const { price, currency, province, photos } = clean.fields;
   const row = {
     user_id: user.id,
     seller_name: displayName(user),
@@ -92,7 +93,7 @@ export async function createListing(input: NewListingInput): Promise<{ error: 'a
 
   // Tell the admin. A failed email never blocks the listing.
   const site = SITE_URL;
-  const subject = `ປະກາດໃໝ່: ${brand} ${model} ${year}`;
+  const subject = `ປະກາດໃໝ່: ${bikeTitle(clean.fields)}`;
   const html = `<h2>${escapeHtml(subject)}</h2>
 <p><b>ລາຄາ:</b> ${escapeHtml(formatMoney(price, currency))}<br>
 <b>ແຂວງ:</b> ${escapeHtml(provinceName(province, 'lo'))}<br>

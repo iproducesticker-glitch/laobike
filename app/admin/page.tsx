@@ -5,6 +5,7 @@ import { getUser, isAdmin } from '@/lib/auth';
 import { isSupabaseConfigured } from '@/lib/supabase/config';
 import { supabaseAdmin } from '@/lib/supabase/server';
 import { FREE_LISTING_LIMIT, provinceName, type Currency } from '@/lib/constants';
+import { bikeTitle } from '@/lib/bike';
 import { formatMoney } from '@/lib/money';
 import { timeAgo } from '@/lib/i18n';
 import { MailIcon } from '@/components/Icons';
@@ -86,7 +87,7 @@ export default async function Admin() {
                   const days = Math.max(0, Math.round((Date.parse(x.sold_at) - Date.parse(x.posted_at)) / 86400000));
                   return (
                     <tr key={x.id}>
-                      <td>{x.listing_id ? <Link href={`/admin/edit/${x.listing_id}`} style={{ fontWeight: 600 }}>{x.brand} {x.model} {x.year}</Link> : <b>{x.brand} {x.model} {x.year}</b>}</td>
+                      <td>{x.listing_id ? <Link href={`/admin/edit/${x.listing_id}`} style={{ fontWeight: 600 }}>{bikeTitle(x)}</Link> : <b>{bikeTitle(x)}</b>}</td>
                       <td>{formatMoney(x.price, x.currency)}</td>
                       <td>{x.seller_name}</td>
                       <td>{provinceName(x.province, lang)}</td>
@@ -130,7 +131,7 @@ export default async function Admin() {
               <tbody>
                 {rows.map((r) => (
                   <tr key={r.id}>
-                    <td><Link href={`/bike/${r.id}`} style={{ fontWeight: 600 }}>{r.brand} {r.model} {r.year}</Link><br /><span style={{ fontSize: 12, color: 'var(--muted)' }}>{timeAgo(t, lang, r.created_at)}</span></td>
+                    <td><Link href={`/bike/${r.id}`} style={{ fontWeight: 600 }}>{bikeTitle(r)}</Link><br /><span style={{ fontSize: 12, color: 'var(--muted)' }}>{timeAgo(t, lang, r.created_at)}</span></td>
                     <td>{r.seller_name}</td>
                     <td>{provinceName(r.province, lang)}</td>
                     <td>{formatMoney(r.price, r.currency)}</td>
