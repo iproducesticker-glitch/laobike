@@ -10,6 +10,7 @@ import { SUPABASE_URL } from '@/lib/supabase/config';
 import { supabaseAdmin } from '@/lib/supabase/server';
 import { escapeHtml, sendAdminEmail } from '@/lib/email';
 import { isDistrictOf } from '@/lib/districts';
+import { SITE_URL } from '@/lib/site';
 
 export interface NewListingInput {
   brand: string; model: string; type: string; year: string; cc: string; km: string; color: string;
@@ -90,7 +91,7 @@ export async function createListing(input: NewListingInput): Promise<{ error: 'a
   }
 
   // Tell the admin. A failed email never blocks the listing.
-  const site = process.env.NEXT_PUBLIC_SITE_URL || 'https://laobike.la';
+  const site = SITE_URL;
   const subject = `ປະກາດໃໝ່: ${brand} ${model} ${year}`;
   const html = `<h2>${escapeHtml(subject)}</h2>
 <p><b>ລາຄາ:</b> ${escapeHtml(formatMoney(price, currency))}<br>

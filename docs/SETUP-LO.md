@@ -70,14 +70,14 @@
    | `NEXT_PUBLIC_SUPABASE_URL` | ຈາກຂັ້ນຕອນທີ 1 |
    | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | ຈາກຂັ້ນຕອນທີ 1 |
    | `SUPABASE_SERVICE_ROLE_KEY` | ຈາກຂັ້ນຕອນທີ 1 (ລັບ) |
-   | `NEXT_PUBLIC_SITE_URL` | `https://laobike.la` |
+   | `NEXT_PUBLIC_SITE_URL` | `https://www.laobike.la` |
    | `ADMIN_EMAILS` | Gmail ຂອງເຈົ້າ (ຫຼາຍອັນ ຂັ້ນດ້ວຍ `,`) |
    | `RESEND_API_KEY` | ຈາກຂັ້ນຕອນທີ 4 |
    | `EMAIL_FROM` | ຈາກຂັ້ນຕອນທີ 4 |
 
 4. ກົດ **Deploy**. ປະມານ 1–2 ນາທີ ຈະໄດ້ລິ້ງ ເຊັ່ນ `laobike.vercel.app`. ຈາກນັ້ນ Settings → Domains → ເພີ່ມ `laobike.la` ແລະ `www.laobike.la`.
 5. ກັບໄປ Supabase → **Authentication → URL Configuration**:
-   - Site URL: `https://laobike.la`
+   - Site URL: `https://www.laobike.la` (laobike.la ຈະສົ່ງຕໍ່ໄປ www ເອງ)
    - Redirect URLs: ເພີ່ມ `https://laobike.la/**`, `https://www.laobike.la/**` ແລະ `https://laobike.vercel.app/**`
 
 ## ຂັ້ນຕອນທີ 6 — (ບໍ່ບັງຄັບ) ຖ້າຊື້ໂດເມນຂອງຕົນເອງໃນອະນາຄົດ

@@ -1,8 +1,9 @@
 import type { MetadataRoute } from 'next';
 import { isSupabaseConfigured } from '@/lib/supabase/config';
 import { supabaseServer } from '@/lib/supabase/server';
+import { SITE_URL } from '@/lib/site';
 
-const site = process.env.NEXT_PUBLIC_SITE_URL || 'https://laobike.la';
+const site = SITE_URL;
 export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
