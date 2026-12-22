@@ -5,6 +5,7 @@ import { MAX_PHOTOS } from '@/lib/constants';
 import { DISTRICTS } from '@/lib/districts';
 import type { T } from '@/lib/i18n';
 import { createListing, updateListing, type NewListingInput } from '@/app/sell/actions';
+import { normalizeLaoPhone } from '@/lib/phone';
 import { LockIcon, PhotoIcon } from './Icons';
 import { NumberField } from './NumberField';
 
@@ -38,8 +39,8 @@ export function SellForm({ userId, t, brands, types, provinces, years, lang, edi
   const [form, setForm] = useState<Omit<NewListingInput, 'photos'>>(() => {
     if (initial) { const { photos: _p, ...rest } = initial; return rest; }
     return {
-      brand: 'Honda', model: '', type: 'scooter', year: '', cc: '', km: '', color: '', papers: 'full',
-      desc: '', price: '', cur: 'LAK', prov: 'vtc', district: '', phone: defaultPhone,
+      brand: '', model: '', type: 'scooter', year: '', cc: '', km: '', color: '', papers: 'full',
+      desc: '', price: '', cur: 'LAK', prov: '', district: '', phone: defaultPhone,
     };
   });
   const [photos, setPhotos] = useState<string[]>(initial?.photos ?? []);
@@ -77,8 +78,7 @@ export function SellForm({ userId, t, brands, types, provinces, years, lang, edi
   function submit(e: React.FormEvent) {
     e.preventDefault();
     setError('');
-    const digits = form.phone.replace(/\D/g, '');
-    if (!Number(form.price) || !form.prov || digits.length < 8) { setError(t.formError); return; }
+    if (form.phone.trim() && !normalizeLaoPhone(form.phone)) { setError(t.formError); return; }
     start(async () => {
       const r = editId ? await updateListing(editId, { ...form, photos }) : await createListing({ ...form, photos });
       if (r?.error === 'auth') window.location.href = `/signin?next=${editId ? `/admin/edit/${editId}` : '/sell'}`;
@@ -113,10 +113,10 @@ export function SellForm({ userId, t, brands, types, provinces, years, lang, edi
       <section className="panel section">
         <h2 className="h-sec">2. {t.bikeInfo}</h2>
         <div className="form-grid">
-          <label className="lb">{t.brand} *<select className="f" value={form.brand} onChange={set('brand')}>{brands.map((b) => <option key={b}>{b}</option>)}</select></label>
-          <label className="lb">{t.model} ({t.optional})<input className="f" maxLength={80} value={form.model} onChange={set('model')} placeholder="Click 125i" /></label>
+          <label className="lb">{t.brand}<select className="f" value={form.brand} onChange={set('brand')}><option value="">{t.notGiven}</option>{brands.map((b) => <option key={b}>{b}</option>)}</select></label>
+          <label className="lb">{t.model}<input className="f" maxLength={80} value={form.model} onChange={set('model')} placeholder="Click 125i" /></label>
           <label className="lb">{t.type}<select className="f" value={form.type} onChange={set('type')}>{types.map((o) => <option key={o.v} value={o.v}>{o.label}</option>)}</select></label>
-          <label className="lb">{t.year} ({t.optional})<select className="f" value={form.year} onChange={set('year')}><option value="">{t.notGiven}</option>{years.map((y) => <option key={y}>{y}</option>)}</select></label>
+          <label className="lb">{t.year}<select className="f" value={form.year} onChange={set('year')}><option value="">{t.notGiven}</option>{years.map((y) => <option key={y}>{y}</option>)}</select></label>
           <label className="lb">{t.engineCc}<input className="f" type="number" inputMode="numeric" min={0} max={3000} value={form.cc} onChange={set('cc')} placeholder="125" /></label>
           <label className="lb">{t.mileage}<NumberField className="f" value={form.km} onChange={setDigits('km')} maxDigits={7} placeholder="15,000" /></label>
           <label className="lb">{t.color}<input className="f" maxLength={40} value={form.color} onChange={set('color')} /></label>
@@ -134,7 +134,7 @@ export function SellForm({ userId, t, brands, types, provinces, years, lang, edi
       <section className="panel section">
         <h2 className="h-sec">3. {t.priceLoc}</h2>
         <div className="form-grid">
-          <label className="lb">{t.price} *<NumberField className="f" required value={form.price} onChange={setDigits('price')} placeholder="25,000,000" />
+          <label className="lb">{t.price}<NumberField className="f" value={form.price} onChange={setDigits('price')} placeholder="25,000,000" />
             {Number(form.price) >= 1_000_000 && (
               <small className="hint">= {(Number(form.price) / 1_000_000).toLocaleString('en-US', { maximumFractionDigits: 2 })} {t.million} {form.cur}</small>
             )}</label>
@@ -143,7 +143,7 @@ export function SellForm({ userId, t, brands, types, provinces, years, lang, edi
               <option value="LAK">₭ LAK</option><option value="USD">$ USD</option><option value="THB">฿ THB</option>
             </select>
           </label>
-          <label className="lb">{t.province} *<select className="f" value={form.prov} onChange={(e) => setForm((f) => ({ ...f, prov: e.target.value, district: '' }))}>{provinces.map((o) => <option key={o.v} value={o.v}>{o.label}</option>)}</select></label>
+          <label className="lb">{t.province}<select className="f" value={form.prov} onChange={(e) => setForm((f) => ({ ...f, prov: e.target.value, district: '' }))}><option value="">{t.notGiven}</option>{provinces.map((o) => <option key={o.v} value={o.v}>{o.label}</option>)}</select></label>
           <label className="lb">{t.district}<select className="f" value={form.district} onChange={set('district')}>
             <option value="">{t.chooseDistrict}</option>
             {(DISTRICTS[form.prov] ?? []).map(([lo, en]) => <option key={lo} value={lo}>{lang === 'lo' ? lo : en}</option>)}
@@ -153,13 +153,14 @@ export function SellForm({ userId, t, brands, types, provinces, years, lang, edi
 
       <section className="panel section">
         <h2 className="h-sec">4. {t.contactWa}</h2>
-        <label className="lb">{t.waNumber} *
+        <label className="lb">{t.waNumber}
           <span style={{ display: 'flex', gap: 8 }}>
             <span className="f" style={{ width: 'auto', display: 'flex', alignItems: 'center', background: 'var(--bg)' }}>+856</span>
-            <input className="f" required type="tel" inputMode="tel" autoComplete="tel" value={form.phone} onChange={set('phone')} placeholder="20 XXXX XXXX" />
+            <input className="f" type="tel" inputMode="tel" autoComplete="tel" value={form.phone} onChange={set('phone')} placeholder="20 XXXX XXXX" />
           </span>
         </label>
         <p style={{ margin: 0, fontSize: 13, color: 'var(--muted)', display: 'flex', gap: 8, alignItems: 'flex-start' }}><LockIcon />{t.waHidden}</p>
+        {!editId && !form.phone.trim() && <p style={{ margin: 0, fontSize: 13, color: 'var(--muted)' }}>{normalizeLaoPhone(defaultPhone) ? t.waFromAccount : t.waMissing}</p>}
       </section>
 
       {error && <div className="alert" role="alert">{error}</div>}

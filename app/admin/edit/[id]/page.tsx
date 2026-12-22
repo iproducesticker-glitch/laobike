@@ -5,7 +5,7 @@ import { getUser, isAdmin } from '@/lib/auth';
 import { isSupabaseConfigured } from '@/lib/supabase/config';
 import { supabaseAdmin } from '@/lib/supabase/server';
 import { BIKE_TYPES, BRANDS, PROVINCES, yearOptions } from '@/lib/constants';
-import { modelText, yearText } from '@/lib/bike';
+import { modelText, NO_PRICE, yearText } from '@/lib/bike';
 import { SellForm } from '@/components/SellForm';
 
 export const dynamic = 'force-dynamic';
@@ -56,7 +56,7 @@ export default async function EditListing({ params }: { params: Promise<{ id: st
         editId={id}
         initial={{
           brand: l.brand, model: modelText(l.model), type: l.type, year, cc: l.cc ? String(l.cc) : '', km: l.km ? String(l.km) : '',
-          color: l.color ?? '', papers: l.papers, desc: l.description ?? '', price: String(l.price), cur: l.currency,
+          color: l.color ?? '', papers: l.papers, desc: l.description ?? '', price: l.price > NO_PRICE ? String(l.price) : '', cur: l.currency,
           prov: l.province, district: l.district ?? '', phone: c?.phone ?? '', photos: l.photos ?? [],
         }}
       />

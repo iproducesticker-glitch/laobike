@@ -4,8 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import type { Listing } from '@/lib/listings';
 import { typeName } from '@/lib/constants';
-import { bikeName, yearText } from '@/lib/bike';
-import { formatMoney } from '@/lib/money';
+import { bikeName, joinKnown, priceText, yearText } from '@/lib/bike';
 import type { Lang, T } from '@/lib/i18n';
 import { useSaved } from '@/lib/saved';
 import { BikeIcon, PlusIcon, tintFor } from './Icons';
@@ -38,10 +37,10 @@ export function SavedList({ t, lang }: { t: T; lang: Lang }) {
           </div>
           <SaveButton id={l.id} labels={{ save: t.save, unsave: t.unsave }} />
           <div className="card-body">
-            <span className="kicker">{[typeName(l.type, lang), yearText(l.year)].filter(Boolean).join(' · ')}</span>
-            <Link href={`/bike/${l.id}`} className="card-title">{bikeName(l)}</Link>
+            <span className="kicker">{joinKnown([typeName(l.type, lang), yearText(l.year)])}</span>
+            <Link href={`/bike/${l.id}`} className="card-title">{bikeName(l, lang)}</Link>
             <div className="price-row">
-              <span className="price" style={{ fontSize: 17 }}>{formatMoney(l.price, l.currency)}</span>
+              <span className="price" style={{ fontSize: 17 }}>{priceText(l) || t.noPrice}</span>
               <span className="plus" aria-hidden="true"><PlusIcon /></span>
             </div>
           </div>
