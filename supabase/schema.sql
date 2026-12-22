@@ -168,6 +168,21 @@ create index if not exists feedback_created_idx on public.feedback (created_at d
 alter table public.feedback enable row level security;
 
 -- ---------------------------------------------------------------------------
+-- Email codes sent for sign-up and forgotten passwords, to limit how many can be asked for in an hour.
+-- Holds hashes only, never an email or address. Only the server (service role) reads or writes it.
+-- ---------------------------------------------------------------------------
+create table if not exists public.auth_codes (
+  id         bigserial primary key,
+  kind       text not null check (kind in ('signup','reset')),
+  email_hash text not null,
+  ip_hash    text not null,
+  created_at timestamptz not null default now()
+);
+create index if not exists auth_codes_email_idx on public.auth_codes (email_hash, created_at);
+create index if not exists auth_codes_ip_idx on public.auth_codes (ip_hash, created_at);
+alter table public.auth_codes enable row level security;
+
+-- ---------------------------------------------------------------------------
 -- Photo storage: public bucket, each user uploads only into a folder named after their user id.
 -- ---------------------------------------------------------------------------
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)

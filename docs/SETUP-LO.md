@@ -49,6 +49,16 @@
 2. **API Keys → Create API Key** → ຈົດໄວ້ (ຂຶ້ນຕົ້ນດ້ວຍ `re_`) → ໃຊ້ເປັນ `RESEND_API_KEY`.
 3. ໃຊ້ `EMAIL_FROM=LaoBike <onboarding@resend.dev>` ໄປກ່ອນ. (ສົ່ງໄດ້ສະເພາະຫາ email ທີ່ສະໝັກ Resend ເທົ່ານັ້ນ ເຊິ່ງພໍສຳລັບແຈ້ງເຕືອນແອັດມິນ.)
 
+### ເປີດໃຫ້ສະໝັກດ້ວຍ email ແລະ ລະຫັດຜ່ານ
+
+ຟອມສະໝັກຈະຂຶ້ນກໍຕໍ່ເມື່ອເວັບສົ່ງ email ຫາທຸກຄົນໄດ້. ເຮັດຕາມລຳດັບ:
+
+1. Supabase → SQL Editor → Run ໄຟລ໌ [`supabase/schema.sql`](../supabase/schema.sql) ອີກເທື່ອໜຶ່ງ (ບໍ່ລຶບຂໍ້ມູນ).
+2. **resend.com/domains** → Add Domain → `laobike.la` → **Auto Configure** → ອະນຸຍາດ Vercel → ລໍຈົນຂຶ້ນ **Verified**.
+3. Vercel → Environment Variables → `EMAIL_FROM` = `LaoBike <noreply@laobike.la>` → Redeploy.
+
+⚠️ Supabase → Authentication → Sign In / Providers → Email: ໃຫ້ **Confirm email** ເປີດໄວ້ສະເໝີ. Resend ຟຣີ ສົ່ງໄດ້ 100 email/ມື້.
+
 ## ຂັ້ນຕອນທີ 4 — ເອົາເວັບຂຶ້ນ Vercel
 
 1. ເຂົ້າ **vercel.com** → Sign up ດ້ວຍ **GitHub** (ບັນຊີດຽວກັນກັບ repo `laobike`).

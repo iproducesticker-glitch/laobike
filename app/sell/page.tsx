@@ -25,6 +25,7 @@ export default async function Sell() {
       </div>
       <SellForm
         userId={user.id}
+        defaultPhone={String(user.user_metadata?.phone ?? '')}
         t={t}
         brands={BRANDS}
         types={BIKE_TYPES.map((x) => ({ v: x[0], label: x[L] }))}
