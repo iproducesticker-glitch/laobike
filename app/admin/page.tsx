@@ -51,7 +51,7 @@ export default async function Admin() {
     { k: t.statListings, v: live, note: `/ ${FREE_LISTING_LIMIT.toLocaleString('en-US')}` },
     { k: t.statReveals, v: totalReveals, note: t.reveals },
     { k: t.statNew, v: newRes.count ?? 0, note: '' },
-    { k: t.statUsers, v: sellers, note: 'Google · Facebook' },
+    { k: t.statUsers, v: sellers, note: 'Google' },
   ];
 
   return (

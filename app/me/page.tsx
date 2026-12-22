@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getPrefs } from '@/lib/prefs';
-import { displayName, getUser, isAdmin, providerOf } from '@/lib/auth';
+import { displayName, getUser, isAdmin } from '@/lib/auth';
 import { setLanguage } from '../actions/prefs';
 import { deleteMyListing, markMySold } from './actions';
 import { ConfirmSubmit } from '@/components/ConfirmSubmit';
@@ -22,7 +22,6 @@ export default async function Me() {
   if (!user) redirect('/signin?next=/me');
   const name = displayName(user);
   const avatar = user.user_metadata?.avatar_url as string | undefined;
-  const provider = providerOf(user) === 'facebook' ? 'Facebook' : 'Google';
   let mine: Mine[] = [];
   if (isSupabaseConfigured()) {
     const db = await supabaseServer();
@@ -41,7 +40,7 @@ export default async function Me() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
           <b style={{ fontSize: 18 }}>{name}</b>
           <span style={{ fontSize: 13, color: 'var(--muted)', overflowWrap: 'anywhere' }}>{user.email}</span>
-          <span style={{ fontSize: 13, color: 'var(--muted)' }}>{t.signedInWith} {provider}</span>
+          <span style={{ fontSize: 13, color: 'var(--muted)' }}>{t.signedInWith} Google</span>
         </div>
       </section>
       <section className="panel" style={{ padding: 20, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>

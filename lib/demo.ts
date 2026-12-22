@@ -22,7 +22,7 @@ const now = Date.now();
 export const DEMO_LISTINGS: Listing[] = SEED.map((s, i) => ({
   id: `demo-${i + 1}`,
   seller_name: s[8],
-  seller_provider: i % 2 ? 'facebook' : 'google',
+  seller_provider: 'google',
   brand: s[0],
   model: s[1],
   year: s[2],

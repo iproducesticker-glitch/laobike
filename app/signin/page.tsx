@@ -18,7 +18,7 @@ export default async function SignIn({ searchParams }: { searchParams: Promise<R
       <h1 style={{ margin: 0, fontSize: 26 }}>{t.signinTitle}</h1>
       <p style={{ margin: '0 0 6px', color: 'var(--muted)', fontSize: 15, lineHeight: 1.6 }}>{t.signinSub}</p>
       {sp.error && <div className="alert" role="alert">{t.signinFailed}</div>}
-      <SignInButtons next={next} enabled={isSupabaseConfigured()} labels={{ google: t.withGoogle, facebook: t.withFacebook, failed: t.signinFailed }} />
+      <SignInButtons next={next} enabled={isSupabaseConfigured()} labels={{ google: t.withGoogle, failed: t.signinFailed }} />
       <p style={{ margin: '6px 0 0', fontSize: 12, color: 'var(--muted)', lineHeight: 1.6 }}>{t.signinNote}</p>
     </div>
   );

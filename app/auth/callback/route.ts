@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server';
 import { supabaseServer } from '@/lib/supabase/server';
 import { safeNext } from '@/lib/url';
 
-/** Google / Facebook send the visitor back here after they approve. */
+/** Google sends the visitor back here after they approve. */
 export async function GET(request: NextRequest) {
   const url = new URL(request.url);
   const code = url.searchParams.get('code');
