@@ -7,7 +7,10 @@ const site = SITE_URL;
 export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const pages: MetadataRoute.Sitemap = [{ url: site, changeFrequency: 'hourly', priority: 1 }];
+  const pages: MetadataRoute.Sitemap = [
+    { url: site, changeFrequency: 'hourly', priority: 1 },
+    { url: `${site}/privacy`, changeFrequency: 'yearly', priority: 0.2 },
+  ];
   if (!isSupabaseConfigured()) return pages;
   try {
     const db = await supabaseServer();

@@ -73,6 +73,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <div className="wrap">
               <span>laobike.la · {t.footer}</span>
               <span>{t.priceNote}</span>
+              <Link href="/privacy">{t.privacy}</Link>
             </div>
           </footer>
         </div>
