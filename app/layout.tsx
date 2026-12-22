@@ -1,4 +1,5 @@
 import { TapFeedback } from '@/components/TapFeedback';
+import { Analytics } from '@vercel/analytics/next';
 import type { Metadata, Viewport } from 'next';
 import Link from 'next/link';
 import { Inter, Noto_Sans_Lao } from 'next/font/google';
@@ -76,6 +77,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             </div>
           </footer>
         </div>
+        <Analytics />
       </body>
     </html>
   );
