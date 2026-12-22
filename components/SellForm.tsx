@@ -30,14 +30,16 @@ type FormProps = {
   /** When set, the form edits this listing (admin only) instead of posting a new one. */
   editId?: string;
   initial?: NewListingInput;
+  /** The number given at sign-up, so the seller need not type it again. */
+  defaultPhone?: string;
 };
 
-export function SellForm({ userId, t, brands, types, provinces, years, lang, editId, initial }: FormProps) {
+export function SellForm({ userId, t, brands, types, provinces, years, lang, editId, initial, defaultPhone = '' }: FormProps) {
   const [form, setForm] = useState<Omit<NewListingInput, 'photos'>>(() => {
     if (initial) { const { photos: _p, ...rest } = initial; return rest; }
     return {
       brand: 'Honda', model: '', type: 'scooter', year: years[3] ?? years[0], cc: '', km: '', color: '', papers: 'full',
-      desc: '', price: '', cur: 'LAK', prov: 'vtc', district: '', phone: '',
+      desc: '', price: '', cur: 'LAK', prov: 'vtc', district: '', phone: defaultPhone,
     };
   });
   const [photos, setPhotos] = useState<string[]>(initial?.photos ?? []);

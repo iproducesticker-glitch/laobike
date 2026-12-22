@@ -1,12 +1,13 @@
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getPrefs } from '@/lib/prefs';
-import { displayName, getUser, isAdmin } from '@/lib/auth';
+import { displayName, getUser, hasGoogle, isAdmin } from '@/lib/auth';
 import { setLanguage } from '../actions/prefs';
 import { deleteMyListing, markMySold } from './actions';
 import { ConfirmSubmit } from '@/components/ConfirmSubmit';
 import { Thumb } from '@/components/Photo';
 import { formatMoney } from '@/lib/money';
+import { normalizeLaoPhone, prettyPhone } from '@/lib/phone';
 import { isSupabaseConfigured } from '@/lib/supabase/config';
 import { supabaseServer } from '@/lib/supabase/server';
 import type { Currency } from '@/lib/constants';
@@ -22,6 +23,7 @@ export default async function Me() {
   if (!user) redirect('/signin?next=/me');
   const name = displayName(user);
   const avatar = user.user_metadata?.avatar_url as string | undefined;
+  const phone = normalizeLaoPhone(user.user_metadata?.phone ?? '');
   let mine: Mine[] = [];
   if (isSupabaseConfigured()) {
     const db = await supabaseServer();
@@ -40,7 +42,8 @@ export default async function Me() {
         <div style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0 }}>
           <b style={{ fontSize: 18 }}>{name}</b>
           <span style={{ fontSize: 13, color: 'var(--muted)', overflowWrap: 'anywhere' }}>{user.email}</span>
-          <span style={{ fontSize: 13, color: 'var(--muted)' }}>{t.signedInWith} Google</span>
+          {phone && <span style={{ fontSize: 13, color: 'var(--muted)' }}>{prettyPhone(phone)}</span>}
+          <span style={{ fontSize: 13, color: 'var(--muted)' }}>{t.signedInWith} {hasGoogle(user) ? 'Google' : 'email'}</span>
         </div>
       </section>
       <section className="panel" style={{ padding: 20, display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>

@@ -18,8 +18,14 @@ export function adminEmails(): string[] {
     .filter(Boolean);
 }
 
+/** Admins must have signed in with Google at least once, so an admin email registered with a password is not enough. */
 export function isAdmin(user: User | null): boolean {
-  return !!user?.email && adminEmails().includes(user.email.toLowerCase());
+  return !!user?.email && hasGoogle(user) && adminEmails().includes(user.email.toLowerCase());
+}
+
+export function hasGoogle(user: User): boolean {
+  const all = user.app_metadata?.providers;
+  return Array.isArray(all) ? all.includes('google') : providerOf(user) === 'google';
 }
 
 export function displayName(user: User): string {

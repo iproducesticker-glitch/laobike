@@ -106,7 +106,7 @@ export default async function BikePage({ params, searchParams }: Props) {
               <span className="avatar" style={{ width: 44, height: 44, background: '#DCEBEE', fontSize: 18 }}>{l.seller_name.slice(0, 1)}</span>
               <div style={{ display: 'flex', flexDirection: 'column' }}>
                 <span style={{ fontWeight: 600 }}>{l.seller_name}</span>
-                <span style={{ fontSize: 13, color: 'var(--muted)' }}>{t.viaGoogle}</span>
+                <span style={{ fontSize: 13, color: 'var(--muted)' }}>{l.seller_provider === 'email' ? t.viaEmail : t.viaGoogle}</span>
               </div>
             </div>
             <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--ink-2)' }}>{t.contactWa}</span>

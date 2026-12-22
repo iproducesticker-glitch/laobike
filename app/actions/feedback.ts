@@ -1,8 +1,7 @@
 'use server';
-import { createHash } from 'node:crypto';
-import { headers } from 'next/headers';
 import { revalidatePath } from 'next/cache';
 import { getUser, isAdmin } from '@/lib/auth';
+import { clientIpHash } from '@/lib/client-ip';
 import { isSupabaseConfigured } from '@/lib/supabase/config';
 import { supabaseAdmin } from '@/lib/supabase/server';
 
@@ -14,9 +13,7 @@ export async function sendFeedback(input: { message: string; contact: string; pa
   if (!message) return { error: 'empty' };
   if (!isSupabaseConfigured()) return { error: 'save' };
 
-  const h = await headers();
-  const ip = (h.get('x-forwarded-for') ?? '').split(',')[0].trim() || h.get('x-real-ip') || 'unknown';
-  const ipHash = createHash('sha256').update(`${process.env.SUPABASE_SERVICE_ROLE_KEY ?? 'laobike'}|fb|${ip}`).digest('hex').slice(0, 32);
+  const ipHash = await clientIpHash('fb');
 
   const db = supabaseAdmin();
   const since = new Date(Date.now() - 3600 * 1000).toISOString();
