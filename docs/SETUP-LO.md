@@ -48,7 +48,7 @@
 1. ເຂົ້າ **developers.facebook.com** → My Apps → **Create App** → ເລືອກ "Authenticate and request data from users with Facebook Login".
 2. ໃນ App → **Facebook Login → Settings** → Valid OAuth Redirect URIs: ໃສ່ URL ດຽວກັນກັບ Google:
    `https://<project-id>.supabase.co/auth/v1/callback`
-3. **App settings → Basic**: ຈົດ **App ID** ແລະ **App secret**. ໃສ່ Privacy Policy URL (`https://www.laobike.la/privacy`), User data deletion → Data deletion instructions URL (`https://www.laobike.la/privacy#delete`) ແລະ ເລືອກໝວດໝູ່.
+3. **App settings → Basic**: ຈົດ **App ID** ແລະ **App secret**. ໃສ່ Privacy Policy URL (`https://laobike.la`) ແລະ ເລືອກໝວດໝູ່.
 4. ໃນ **Use cases → Customize** ໃຫ້ແນ່ໃຈວ່າມີສິດ `email` ແລະ `public_profile`.
 5. ປ່ຽນ App ເປັນ **Live** (ດ້ານເທິງຂອງໜ້າ).
 6. ກັບໄປ Supabase → **Authentication → Sign In / Providers → Facebook** → Enable → ວາງ App ID ແລະ App secret → Save.
@@ -96,20 +96,6 @@
 6. ເຂົ້າ **ບັນຊີ** → ເຫັນ "ປະກາດຂອງຂ້ອຍ" → ກົດ **ຂາຍແລ້ວ (ລຶບ)** → ປະກາດ ແລະ ຮູບ ຖືກລຶບ.
 
 ---
-
-## ເມື່ອມີຄົນຂໍລຶບບັນຊີ
-
-ຄຳຂໍຈະຢູ່ໃນ **ກ່ອງຄຳເຫັນ** ຂອງໜ້າ `/admin` (ບໍ່ມີ email ແຈ້ງເຕືອນ). ໜ້າ `/privacy` ສັນຍາວ່າຈະລຶບພາຍໃນ 30 ມື້.
-
-1. Supabase → **Authentication → Users** → ຊອກຫາ email ຂອງຜູ້ຂໍ → ກັອບປີ້ **User UID**. ຖ້າຄຳຂໍບໍ່ໄດ້ສົ່ງຈາກບັນຊີນັ້ນ ໃຫ້ຢືນຢັນກັບເຈົ້າຂອງກ່ອນ.
-2. **Storage → bike-photos** → ລຶບໂຟນເດີທີ່ຊື່ດຽວກັນກັບ User UID.
-3. **SQL Editor** → ປ່ຽນ `USER-UID` ທັງສອງບ່ອນ ແລ້ວ Run:
-   ```sql
-   update public.sales_log set seller_name = '-' where user_id = 'USER-UID';
-   delete from public.feedback where user_id = 'USER-UID';
-   ```
-4. **Authentication → Users** → ລຶບຜູ້ໃຊ້ນັ້ນ. ປະກາດ ແລະ ເບີ WhatsApp ຈະຖືກລຶບນຳ. (ເຮັດຂັ້ນຕອນນີ້ສຸດທ້າຍ.)
-5. ລຶບ email "ປະກາດໃໝ່" ແລະ "ຂາຍແລ້ວ" ຂອງຜູ້ນັ້ນ ຢູ່ໃນ Gmail ຂອງແອັດມິນ.
 
 ## ການປ່ຽນແປງທີ່ເຮັດເອງໄດ້
 

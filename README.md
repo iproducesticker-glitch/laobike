@@ -33,7 +33,6 @@ Then run `supabase/schema.sql` once in the Supabase SQL editor.
 | `app/page.tsx` | Home: search, filters, results |
 | `app/bike/[id]` | Listing page with WhatsApp reveal |
 | `app/sell` | Post a listing (sign-in required), photo upload, admin email |
-| `app/privacy` | Privacy policy and account-deletion steps (text in `lib/privacy.ts`) |
 | `app/admin` | Admin dashboard (emails in `ADMIN_EMAILS`) |
 | `app/api/listings/[id]/reveal` | Returns the number and counts the reveal (once per browser per 30 days) |
 | `lib/search.ts` | Word search text + tests (`npm test`) |
