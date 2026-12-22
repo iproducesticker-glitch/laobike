@@ -15,7 +15,7 @@ const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'sw
 const lao = Noto_Sans_Lao({ subsets: ['lao'], variable: '--font-lao', display: 'swap' });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://laobike.vercel.app'),
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://laobike.la'),
   title: { default: 'LaoBike – ຊື້-ຂາຍ ລົດຈັກມືສອງ ທົ່ວລາວ', template: '%s · LaoBike' },
   description: 'ຊື້-ຂາຍ ລົດຈັກມືສອງ ທົ່ວລາວ. ລົງປະກາດຟຣີ, ຕິດຕໍ່ຜູ້ຂາຍໂດຍກົງທາງ WhatsApp. Buy and sell used motorbikes in Laos.',
 };
@@ -70,7 +70,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <BottomNav labels={{ home: t.navHome, sell: t.navSell, saved: t.navSaved, account: t.navAccount }} />
           <footer className="site-footer">
             <div className="wrap">
-              <span>laobike.vercel.app · {t.footer}</span>
+              <span>laobike.la · {t.footer}</span>
               <span>{t.priceNote}</span>
             </div>
           </footer>

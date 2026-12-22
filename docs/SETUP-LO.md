@@ -1,6 +1,6 @@
 # ຂັ້ນຕອນເປີດໃຊ້ LaoBike (ພາສາລາວ)
 
-ທີ່ຢູ່ເວັບ: **https://laobike.vercel.app**
+ທີ່ຢູ່ເວັບ: **https://laobike.la**
 
 ເວັບນີ້ໃຊ້ 4 ບໍລິການ. ທຸກອັນມີແພັກເກັດຟຣີ ພໍສຳລັບເລີ່ມຕົ້ນ:
 
@@ -9,7 +9,7 @@
 | **Supabase** | ຖານຂໍ້ມູນ, ການເຂົ້າລະບົບ Google/Facebook, ບ່ອນເກັບຮູບລົດ | supabase.com |
 | **Vercel** | ເອົາເວັບຂຶ້ນອອນລາຍ (hosting) | vercel.com |
 | **Resend** | ສົ່ງ email ແຈ້ງເຕືອນແອັດມິນ ເວລາມີປະກາດໃໝ່ | resend.com |
-| ໂດເມນຂອງຕົນເອງ (ບໍ່ບັງຄັບ) | ຕອນນີ້ໃຊ້ laobike.vercel.app ຟຣີ | ຊື້ພາຍຫຼັງໄດ້ |
+| ໂດເມນຂອງຕົນເອງ | laobike.la (ເຊື່ອມກັບ Vercel ແລ້ວ) | ຕໍ່ອາຍຸທຸກປີ |
 
 > ກ່ອນເຊື່ອມຕໍ່ Supabase ເວັບຈະສະແດງ **ຂໍ້ມູນຕົວຢ່າງ** 12 ຄັນ ແລະ ປິດການລົງປະກາດໄວ້. ເຈົ້າເອົາຂຶ້ນ Vercel ເພື່ອເບິ່ງໜ້າຕາກ່ອນກໍໄດ້.
 
@@ -48,7 +48,7 @@
 1. ເຂົ້າ **developers.facebook.com** → My Apps → **Create App** → ເລືອກ "Authenticate and request data from users with Facebook Login".
 2. ໃນ App → **Facebook Login → Settings** → Valid OAuth Redirect URIs: ໃສ່ URL ດຽວກັນກັບ Google:
    `https://<project-id>.supabase.co/auth/v1/callback`
-3. **App settings → Basic**: ຈົດ **App ID** ແລະ **App secret**. ໃສ່ Privacy Policy URL (`https://laobike.vercel.app`) ແລະ ເລືອກໝວດໝູ່.
+3. **App settings → Basic**: ຈົດ **App ID** ແລະ **App secret**. ໃສ່ Privacy Policy URL (`https://laobike.la`) ແລະ ເລືອກໝວດໝູ່.
 4. ໃນ **Use cases → Customize** ໃຫ້ແນ່ໃຈວ່າມີສິດ `email` ແລະ `public_profile`.
 5. ປ່ຽນ App ເປັນ **Live** (ດ້ານເທິງຂອງໜ້າ).
 6. ກັບໄປ Supabase → **Authentication → Sign In / Providers → Facebook** → Enable → ວາງ App ID ແລະ App secret → Save.
@@ -70,15 +70,15 @@
    | `NEXT_PUBLIC_SUPABASE_URL` | ຈາກຂັ້ນຕອນທີ 1 |
    | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | ຈາກຂັ້ນຕອນທີ 1 |
    | `SUPABASE_SERVICE_ROLE_KEY` | ຈາກຂັ້ນຕອນທີ 1 (ລັບ) |
-   | `NEXT_PUBLIC_SITE_URL` | `https://laobike.vercel.app` |
+   | `NEXT_PUBLIC_SITE_URL` | `https://laobike.la` |
    | `ADMIN_EMAILS` | Gmail ຂອງເຈົ້າ (ຫຼາຍອັນ ຂັ້ນດ້ວຍ `,`) |
    | `RESEND_API_KEY` | ຈາກຂັ້ນຕອນທີ 4 |
    | `EMAIL_FROM` | ຈາກຂັ້ນຕອນທີ 4 |
 
-4. ກົດ **Deploy**. ປະມານ 1–2 ນາທີ ຈະໄດ້ລິ້ງ ເຊັ່ນ `laobike.vercel.app`.
+4. ກົດ **Deploy**. ປະມານ 1–2 ນາທີ ຈະໄດ້ລິ້ງ ເຊັ່ນ `laobike.vercel.app`. ຈາກນັ້ນ Settings → Domains → ເພີ່ມ `laobike.la` ແລະ `www.laobike.la`.
 5. ກັບໄປ Supabase → **Authentication → URL Configuration**:
-   - Site URL: `https://laobike.vercel.app`
-   - Redirect URLs: ເພີ່ມ `https://laobike.vercel.app/**`
+   - Site URL: `https://laobike.la`
+   - Redirect URLs: ເພີ່ມ `https://laobike.la/**`, `https://www.laobike.la/**` ແລະ `https://laobike.vercel.app/**`
 
 ## ຂັ້ນຕອນທີ 6 — (ບໍ່ບັງຄັບ) ຖ້າຊື້ໂດເມນຂອງຕົນເອງໃນອະນາຄົດ
 
@@ -92,7 +92,7 @@
 2. ກົດ **ລົງປະກາດຟຣີ** → ໃສ່ຮູບ ແລະ ຂໍ້ມູນ → ລົງປະກາດ. ປະກາດຕ້ອງຂຶ້ນທັນທີ.
 3. ກວດ Gmail ຂອງແອັດມິນ: ຕ້ອງໄດ້ email "ປະກາດໃໝ່: ...".
 4. ເປີດປະກາດ → ກົດ **ກົດເພື່ອເບິ່ງເບີ** → ເບີຂຶ້ນ ແລະ ຕົວເລກ "ມີຄົນກົດເບິ່ງເບີແລ້ວ" ເພີ່ມ 1.
-5. ເຂົ້າ `https://laobike.vercel.app/admin` (ດ້ວຍ email ທີ່ຢູ່ໃນ `ADMIN_EMAILS`) → ເຫັນປະກາດທັງໝົດ, ຈຳນວນກົດເບິ່ງເບີ, ແລະ ປຸ່ມ ເຊື່ອງ/ສະແດງ.
+5. ເຂົ້າ `https://laobike.la/admin` (ດ້ວຍ email ທີ່ຢູ່ໃນ `ADMIN_EMAILS`) → ເຫັນປະກາດທັງໝົດ, ຈຳນວນກົດເບິ່ງເບີ, ແລະ ປຸ່ມ ເຊື່ອງ/ສະແດງ.
 6. ເຂົ້າ **ບັນຊີ** → ເຫັນ "ປະກາດຂອງຂ້ອຍ" → ກົດ **ຂາຍແລ້ວ (ລຶບ)** → ປະກາດ ແລະ ຮູບ ຖືກລຶບ.
 
 ---
