@@ -10,12 +10,13 @@ import { setLanguage } from './actions/prefs';
 import { LogoMark, PlusIcon } from '@/components/Icons';
 import { BottomNav } from '@/components/BottomNav';
 import { FeedbackButton } from '@/components/FeedbackButton';
+import { SITE_URL } from '@/lib/site';
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter', display: 'swap' });
 const lao = Noto_Sans_Lao({ subsets: ['lao'], variable: '--font-lao', display: 'swap' });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://www.laobike.la'),
+  metadataBase: new URL(SITE_URL),
   title: { default: 'LaoBike – ຊື້-ຂາຍ ລົດຈັກມືສອງ ທົ່ວລາວ', template: '%s · LaoBike' },
   description: 'ຊື້-ຂາຍ ລົດຈັກມືສອງ ທົ່ວລາວ. ລົງປະກາດຟຣີ, ຕິດຕໍ່ຜູ້ຂາຍໂດຍກົງທາງ WhatsApp. Buy and sell used motorbikes in Laos.',
 };

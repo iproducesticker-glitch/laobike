@@ -1,6 +1,7 @@
 import type { MetadataRoute } from 'next';
+import { SITE_URL } from '@/lib/site';
 
-const site = process.env.NEXT_PUBLIC_SITE_URL || 'https://www.laobike.la';
+const site = SITE_URL;
 
 export default function robots(): MetadataRoute.Robots {
   return {
