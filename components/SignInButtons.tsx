@@ -12,7 +12,12 @@ export function SignInButtons({ next, labels, enabled }: { next: string; labels:
     const redirectTo = `${window.location.origin}/auth/callback?next=${encodeURIComponent(next)}`;
     const { error } = await supabaseBrowser().auth.signInWithOAuth({
       provider,
-      options: { redirectTo, scopes: provider === 'facebook' ? 'email public_profile' : undefined },
+      options: {
+        redirectTo,
+        scopes: provider === 'facebook' ? 'email public_profile' : undefined,
+        // Always show Google's account chooser and permission screen.
+        queryParams: provider === 'google' ? { prompt: 'select_account consent' } : undefined,
+      },
     });
     if (error) {
       setErr(true);
