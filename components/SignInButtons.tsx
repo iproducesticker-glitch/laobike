@@ -15,8 +15,8 @@ export function SignInButtons({ next, labels, enabled }: { next: string; labels:
       options: {
         redirectTo,
         scopes: provider === 'facebook' ? 'email public_profile' : undefined,
-        // Always show Google's account chooser, so people can pick or switch accounts.
-        queryParams: provider === 'google' ? { prompt: 'select_account' } : undefined,
+        // Always show Google's account chooser and permission screen.
+        queryParams: provider === 'google' ? { prompt: 'select_account consent' } : undefined,
       },
     });
     if (error) {
