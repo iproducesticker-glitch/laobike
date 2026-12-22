@@ -1,6 +1,9 @@
 export type Currency = 'LAK' | 'USD' | 'THB';
 export const CURRENCIES: Currency[] = ['LAK', 'USD', 'THB'];
 
+/** How the visitor's language choice is remembered (cookie "lang"). */
+export const LANG_COOKIE = { path: '/', maxAge: 60 * 60 * 24 * 365, sameSite: 'lax' } as const;
+
 /** Posting is free until this many listings exist. */
 export const FREE_LISTING_LIMIT = 1000;
 

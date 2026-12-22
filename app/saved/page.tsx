@@ -2,7 +2,7 @@ import { getPrefs } from '@/lib/prefs';
 import { SavedList } from '@/components/SavedList';
 
 export const dynamic = 'force-dynamic';
-export const metadata = { title: 'Saved' };
+export const metadata = { title: 'Saved', robots: { index: false } };
 
 export default async function Saved() {
   const { lang, t } = await getPrefs();

@@ -32,6 +32,9 @@ Then run `supabase/schema.sql` once in the Supabase SQL editor.
 |---|---|
 | `app/page.tsx` | Home: search, filters, results |
 | `app/bike/[id]` | Listing page with WhatsApp reveal |
+| `app/motorbikes/[slug]` | Brand, province and type pages for Google (list in `lib/landing.ts`); only those with bikes are linked and indexed |
+| `app/en` | English home page at its own address |
+| `lib/seo.ts` | Page titles, descriptions, canonical addresses and schema.org data |
 | `app/sell` | Post a listing (sign-in required), photo upload, admin email |
 | `app/signin` | Sign in, sign up, forgotten password. The email form appears only when `EMAIL_FROM` uses a verified domain |
 | `app/admin` | Admin dashboard (emails in `ADMIN_EMAILS`) |

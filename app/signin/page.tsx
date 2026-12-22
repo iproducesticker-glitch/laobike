@@ -8,6 +8,7 @@ import { SignInButtons } from '@/components/SignInButtons';
 import { safeNext } from '@/lib/url';
 
 export const dynamic = 'force-dynamic';
+export const metadata = { title: 'ເຂົ້າສູ່ລະບົບ', robots: { index: false } };
 
 export default async function SignIn({ searchParams }: { searchParams: Promise<Record<string, string | undefined>> }) {
   const { t } = await getPrefs();
